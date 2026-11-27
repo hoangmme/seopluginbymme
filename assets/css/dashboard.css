@@ -53,9 +53,9 @@
 .mme-seo-fresh--fresh .mme-seo-fresh-badge { color: var(--mme-good); }
 .mme-seo-fresh--waiting { border-left-color: #dba617; background: var(--mme-warn-bg); }
 .mme-seo-fresh--waiting .mme-seo-fresh-badge { color: var(--mme-warn); }
-.mme-seo-fresh--paused,
+.mme-seo-fresh--inactive,
 .mme-seo-fresh--empty { border-left-color: #a7aaad; background: var(--mme-idle-bg); }
-.mme-seo-fresh--paused .mme-seo-fresh-badge,
+.mme-seo-fresh--inactive .mme-seo-fresh-badge,
 .mme-seo-fresh--empty .mme-seo-fresh-badge { color: var(--mme-idle); }
 
 .mme-seo-draft {

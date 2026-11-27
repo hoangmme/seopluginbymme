@@ -1,6 +1,6 @@
 <?php
 /**
- * Settings: brand name, logo, provider, contact, service state.
+ * Settings: brand name, logo (site admins) and status (MME only).
  *
  * @package MME_SEO
  */
@@ -8,12 +8,19 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Options and the settings screen (mme_seo_manage only).
+ * Options and the settings screen.
+ *
+ * Access: the screen needs the virtual capability mme_seo_settings (manage_options or
+ * mme_seo_manage). The Active/Inactive status can only be changed with mme_seo_manage
+ * (or WP-CLI). The agency (MME) name and contact are constants in includes/agency.php.
  */
 class MME_SEO_Settings {
 
-	const PAGE   = 'mme-seo-settings';
-	const GROUP  = 'mme_seo_settings';
+	const PAGE  = 'mme-seo-settings';
+	const GROUP = 'mme_seo_settings';
+
+	const STATUS_ACTIVE   = 'active';
+	const STATUS_INACTIVE = 'inactive';
 
 	/**
 	 * Hooks.
@@ -24,12 +31,12 @@ class MME_SEO_Settings {
 	}
 
 	/**
-	 * Settings API save needs mme_seo_manage, not manage_options.
+	 * Saving the settings group needs mme_seo_settings, not only manage_options.
 	 *
 	 * @return string
 	 */
 	public static function option_page_capability() {
-		return MME_SEO_Install::CAP_MANAGE;
+		return MME_SEO_Install::CAP_SETTINGS;
 	}
 
 	/**
@@ -66,30 +73,55 @@ class MME_SEO_Settings {
 	}
 
 	/**
-	 * "Thực hiện bởi …" text; empty = hidden.
+	 * Agency performing the service (always MME, see includes/agency.php).
 	 *
 	 * @return string
 	 */
-	public static function provider() {
-		return trim( (string) get_option( 'mme_seo_provider', '' ) );
+	public static function agency_name() {
+		return MME_SEO_AGENCY_NAME;
 	}
 
 	/**
-	 * Contact text; empty = hidden.
+	 * Agency contact line ("phone · email · website"); empty parts are skipped.
 	 *
 	 * @return string
 	 */
-	public static function contact() {
-		return trim( (string) get_option( 'mme_seo_contact', '' ) );
+	public static function agency_contact() {
+		$parts = array_filter(
+			array( MME_SEO_AGENCY_PHONE, MME_SEO_AGENCY_EMAIL, MME_SEO_AGENCY_WEBSITE ),
+			function ( $v ) {
+				return '' !== trim( (string) $v );
+			}
+		);
+		return implode( ' · ', $parts );
 	}
 
 	/**
-	 * active|paused.
+	 * active|inactive.
 	 *
 	 * @return string
 	 */
-	public static function service_state() {
-		return 'paused' === get_option( 'mme_seo_service_state', 'active' ) ? 'paused' : 'active';
+	public static function status() {
+		return self::STATUS_INACTIVE === get_option( 'mme_seo_status', self::STATUS_ACTIVE ) ? self::STATUS_INACTIVE : self::STATUS_ACTIVE;
+	}
+
+	/**
+	 * Human label of a status.
+	 *
+	 * @param string $status Status.
+	 * @return string
+	 */
+	public static function status_label( $status ) {
+		return self::STATUS_INACTIVE === $status ? __( 'Không hoạt động', 'mme-seo-connector' ) : __( 'Đang hoạt động', 'mme-seo-connector' );
+	}
+
+	/**
+	 * Whether the current context may change the status.
+	 *
+	 * @return bool
+	 */
+	public static function can_change_status() {
+		return ( defined( 'WP_CLI' ) && WP_CLI ) || current_user_can( MME_SEO_Install::CAP_MANAGE );
 	}
 
 	/**
@@ -116,52 +148,39 @@ class MME_SEO_Settings {
 		);
 		register_setting(
 			self::GROUP,
-			'mme_seo_provider',
+			'mme_seo_status',
 			array(
 				'type'              => 'string',
-				'sanitize_callback' => 'sanitize_text_field',
-				'default'           => '',
-			)
-		);
-		register_setting(
-			self::GROUP,
-			'mme_seo_contact',
-			array(
-				'type'              => 'string',
-				'sanitize_callback' => 'sanitize_text_field',
-				'default'           => '',
-			)
-		);
-		register_setting(
-			self::GROUP,
-			'mme_seo_service_state',
-			array(
-				'type'              => 'string',
-				'sanitize_callback' => array( __CLASS__, 'sanitize_service_state' ),
-				'default'           => 'active',
+				'sanitize_callback' => array( __CLASS__, 'sanitize_status' ),
+				'default'           => self::STATUS_ACTIVE,
 			)
 		);
 	}
 
 	/**
-	 * Sanitize service state.
+	 * Sanitize status. Users without mme_seo_manage keep the current value,
+	 * whatever they post (options.php saves every option of the group).
 	 *
 	 * @param mixed $value Raw.
 	 * @return string
 	 */
-	public static function sanitize_service_state( $value ) {
-		return 'paused' === $value ? 'paused' : 'active';
+	public static function sanitize_status( $value ) {
+		if ( ! self::can_change_status() || ! in_array( $value, array( self::STATUS_ACTIVE, self::STATUS_INACTIVE ), true ) ) {
+			return self::status();
+		}
+		return $value;
 	}
 
 	/**
 	 * Render the settings screen.
 	 */
 	public static function render() {
-		if ( ! current_user_can( MME_SEO_Install::CAP_MANAGE ) ) {
+		if ( ! current_user_can( MME_SEO_Install::CAP_SETTINGS ) ) {
 			wp_die( esc_html__( 'Bạn không có quyền truy cập trang này.', 'mme-seo-connector' ), 403 );
 		}
 		wp_enqueue_media();
-		$periods = MME_SEO_Periods::all( true );
+		$can_status = current_user_can( MME_SEO_Install::CAP_MANAGE );
+		$periods    = MME_SEO_Periods::visible_for_current_user();
 		?>
 		<div class="wrap mme-seo-settings">
 			<h1><?php echo esc_html( self::brand_name() ); ?> · <?php esc_html_e( 'Cài đặt', 'mme-seo-connector' ); ?></h1>
@@ -185,26 +204,38 @@ class MME_SEO_Settings {
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="mme_seo_provider"><?php esc_html_e( 'Thực hiện bởi', 'mme-seo-connector' ); ?></label></th>
+						<th scope="row">
+							<?php if ( $can_status ) : ?>
+								<label for="mme_seo_status"><?php esc_html_e( 'Trạng thái', 'mme-seo-connector' ); ?></label>
+							<?php else : ?>
+								<?php esc_html_e( 'Trạng thái', 'mme-seo-connector' ); ?>
+							<?php endif; ?>
+						</th>
 						<td>
-							<input type="text" class="regular-text" id="mme_seo_provider" name="mme_seo_provider" value="<?php echo esc_attr( self::provider() ); ?>" placeholder="MME Digital">
-							<p class="description"><?php esc_html_e( 'Hiện ở thanh trạng thái. Để trống thì ẩn.', 'mme-seo-connector' ); ?></p>
+							<?php if ( $can_status ) : ?>
+								<select id="mme_seo_status" name="mme_seo_status">
+									<option value="active" <?php selected( self::status(), self::STATUS_ACTIVE ); ?>><?php echo esc_html( self::status_label( self::STATUS_ACTIVE ) ); ?></option>
+									<option value="inactive" <?php selected( self::status(), self::STATUS_INACTIVE ); ?>><?php echo esc_html( self::status_label( self::STATUS_INACTIVE ) ); ?></option>
+								</select>
+								<p class="description"><?php esc_html_e( 'Khi không hoạt động, thanh trạng thái báo số liệu không còn được cập nhật.', 'mme-seo-connector' ); ?></p>
+							<?php else : ?>
+								<strong><?php echo esc_html( self::status_label( self::status() ) ); ?></strong>
+								<p class="description">
+									<?php
+									/* translators: %s: agency name. */
+									echo esc_html( sprintf( __( 'Trạng thái do %s quản lý.', 'mme-seo-connector' ), self::agency_name() ) );
+									?>
+								</p>
+							<?php endif; ?>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="mme_seo_contact"><?php esc_html_e( 'Liên hệ', 'mme-seo-connector' ); ?></label></th>
+						<th scope="row"><?php esc_html_e( 'Thực hiện bởi', 'mme-seo-connector' ); ?></th>
 						<td>
-							<input type="text" class="large-text" id="mme_seo_contact" name="mme_seo_contact" value="<?php echo esc_attr( self::contact() ); ?>" placeholder="seo@mme.vn · 0900 000 000">
-							<p class="description"><?php esc_html_e( 'Email/điện thoại hiện ở thanh trạng thái. Để trống thì ẩn.', 'mme-seo-connector' ); ?></p>
-						</td>
-					</tr>
-					<tr>
-						<th scope="row"><label for="mme_seo_service_state"><?php esc_html_e( 'Gói dịch vụ', 'mme-seo-connector' ); ?></label></th>
-						<td>
-							<select id="mme_seo_service_state" name="mme_seo_service_state">
-								<option value="active" <?php selected( self::service_state(), 'active' ); ?>><?php esc_html_e( 'Đang hoạt động', 'mme-seo-connector' ); ?></option>
-								<option value="paused" <?php selected( self::service_state(), 'paused' ); ?>><?php esc_html_e( 'Tạm dừng', 'mme-seo-connector' ); ?></option>
-							</select>
+							<strong><?php echo esc_html( self::agency_name() ); ?></strong>
+							<?php if ( '' !== self::agency_contact() ) : ?>
+								<p class="description"><?php echo esc_html( self::agency_contact() ); ?></p>
+							<?php endif; ?>
 						</td>
 					</tr>
 				</table>
@@ -212,7 +243,6 @@ class MME_SEO_Settings {
 			</form>
 
 			<h2><?php esc_html_e( 'Các kỳ báo cáo', 'mme-seo-connector' ); ?></h2>
-			<p><?php esc_html_e( 'Đẩy và xuất bản kỳ bằng WP-CLI: wp mme-seo import <file>, wp mme-seo publish <YYYY-MM>.', 'mme-seo-connector' ); ?></p>
 			<table class="widefat striped" style="max-width:900px">
 				<thead>
 					<tr>

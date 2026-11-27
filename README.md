@@ -21,7 +21,7 @@ Then upload the zip in **Plugins → Add New → Upload**, or over SSH:
 ```bash
 WP=/var/www/example.com/htdocs
 U=$(stat -c %U $WP/wp-load.php)       # run wp as the owner of the files
-sudo -H -u $U -- wp --path=$WP plugin install /tmp/mme-seo-connector-0.1.0.zip --activate
+sudo -H -u $U -- wp --path=$WP plugin install /tmp/mme-seo-connector-0.2.0.zip --activate
 sudo -H -u $U -- wp --path=$WP mme-seo grant <mme-user>   # MME's own account only
 ```
 
@@ -31,7 +31,7 @@ On activation the plugin creates the table `{prefix}mme_seo_periods` and grants:
 |---|---|---|
 | `mme_seo_view` | administrator, editor | See published periods |
 | `mme_seo_apply` | administrator | Apply title/meta suggestions (phase 3) |
-| `mme_seo_manage` | **nobody** – use `wp mme-seo grant <user>` | See drafts, settings page |
+| `mme_seo_manage` | **nobody** – use `wp mme-seo grant <user>` | See drafts, change the Active/Inactive status |
 
 A client administrator therefore never sees a draft. `mme_seo_manage` also implies `mme_seo_view`.
 
@@ -65,11 +65,11 @@ Calculated from the **latest published** period:
 
 | State | When | Text |
 |---|---|---|
-| 🟢 Đang cập nhật | today ≤ `next_update_eta` | "Báo cáo tháng 11/2026 · số liệu đến 26/11/2026 · cập nhật bởi MME SEO ngày 27/11/2026 · kỳ tiếp theo dự kiến: 05/01/2027" |
+| 🟢 Đang cập nhật | today ≤ `next_update_eta` | "Báo cáo tháng 11/2026 · số liệu đến 26/11/2026 · cập nhật bởi MME ngày 27/11/2026 · kỳ tiếp theo dự kiến: 05/01/2027" |
 | 🟡 Chờ kỳ mới | today > `next_update_eta` and no newer period published | "Báo cáo tháng 12/2026 đang được chuẩn bị. Số liệu hiện có tính đến …" |
-| ⚪ Gói tạm dừng | `wp mme-seo service paused` | "Gói dịch vụ SEO đã tạm dừng – số liệu không còn được cập nhật kể từ … Liên hệ … để tiếp tục." |
+| ⚪ Không hoạt động | `wp mme-seo status inactive` | "Số liệu SEO không còn được cập nhật kể từ 26/11/2026. Liên hệ MME (…) để tiếp tục." |
 
-The date shown is `data_through` (the last day of Search Console data), not the publish date. When `next_update_eta` is missing it defaults to the 10th of the month after next (2026-11 → 2027-01-10).
+"Cập nhật bởi" is always MME (see [Agency](#agency-mme)), whatever `prepared_by` says in the JSON. The date shown is `data_through` (the last day of Search Console data), not the publish date. When `next_update_eta` is missing it defaults to the 10th of the month after next (2026-11 → 2027-01-10).
 
 ## CLI reference
 
@@ -81,7 +81,7 @@ The date shown is `data_through` (the last day of Search Console data), not the 
 | `wp mme-seo unpublish <period>` | Return it to draft. |
 | `wp mme-seo delete <period> [--yes]` | Delete a draft period. |
 | `wp mme-seo list [--format=table\|json\|csv]` | All periods with status. |
-| `wp mme-seo service [active\|paused]` | Show or set the service state. |
+| `wp mme-seo status [active\|inactive]` | Show or set the status (alias: `service`). |
 | `wp mme-seo grant <user> [--revoke]` | Grant/revoke `mme_seo_manage` (ID, login or email). |
 
 Use `--user=<mme-user>` to record who imported/published.
@@ -96,14 +96,20 @@ Unknown fields are rejected, so typos are caught at import. Besides the schema, 
 
 ## Settings
 
-**SEO menu → Cài đặt** (only users with `mme_seo_manage`):
+**SEO menu → Cài đặt**, for site administrators (`manage_options`) and users with `mme_seo_manage`:
 
-- **Tên hiển thị** (`mme_seo_brand_name`): menu and dashboard title. Default: site name + " – SEO".
-- **Logo** (`mme_seo_logo_url`): default is the Site Icon.
-- **Thực hiện bởi** (`mme_seo_provider`) and **Liên hệ** (`mme_seo_contact`): shown in the status bar; hidden when empty.
-- **Gói dịch vụ** (`mme_seo_service_state`): active / paused.
+- **Tên hiển thị** (`mme_seo_brand_name`): menu and dashboard title. Default: site name + " – SEO". Editable by site admins.
+- **Logo** (`mme_seo_logo_url`): default is the Site Icon. Editable by site admins.
+- **Trạng thái** (`mme_seo_status`): Đang hoạt động / Không hoạt động (active / inactive). Only users with `mme_seo_manage` or WP-CLI can change it; a client administrator sees it read-only, and a crafted POST cannot change it either.
+- **Thực hiện bởi**: always MME, shown read-only.
 
-The settings page also lists every period and its status.
+The settings page also lists the periods the viewer can see (drafts only for `mme_seo_manage`).
+
+## Agency (MME)
+
+The performer name and contact are not settings. They are constants in [`includes/agency.php`](includes/agency.php): `MME_SEO_AGENCY_NAME` (`MME`), `MME_SEO_AGENCY_PHONE`, `MME_SEO_AGENCY_EMAIL`, `MME_SEO_AGENCY_WEBSITE`. Phone, email and website are still TODO placeholders (empty, so hidden). Edit them there and release a new version.
+
+Upgrading from 0.1.0 converts `mme_seo_service_state` (`paused` → `inactive`) to `mme_seo_status` and deletes the old provider/contact options.
 
 ## Development
 

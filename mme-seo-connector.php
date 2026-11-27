@@ -3,7 +3,7 @@
  * Plugin Name:       MME SEO Connector
  * Plugin URI:        https://github.com/hoangmme/seopluginbymme
  * Description:       Hiển thị báo cáo SEO hằng tháng do MME thực hiện ngay trong wp-admin. Dữ liệu được MME đẩy vào qua WP-CLI; plugin không gọi ra ngoài.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            MME
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MME_SEO_VERSION', '0.1.0' );
+define( 'MME_SEO_VERSION', '0.2.0' );
 define( 'MME_SEO_FILE', __FILE__ );
 define( 'MME_SEO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MME_SEO_URL', plugin_dir_url( __FILE__ ) );
@@ -62,6 +62,7 @@ if ( ! mme_seo_requirements_met() ) {
 	return;
 }
 
+require_once MME_SEO_DIR . 'includes/agency.php';
 require_once MME_SEO_DIR . 'includes/class-install.php';
 require_once MME_SEO_DIR . 'includes/class-schema-validator.php';
 require_once MME_SEO_DIR . 'includes/class-periods.php';
@@ -78,8 +79,8 @@ add_action(
 	}
 );
 
-// Users who manage the service can always view the dashboard.
-add_filter( 'user_has_cap', array( 'MME_SEO_Install', 'manage_implies_view' ), 10, 1 );
+// Virtual capabilities: manage implies view; settings for site admins and MME.
+add_filter( 'user_has_cap', array( 'MME_SEO_Install', 'virtual_caps' ), 10, 1 );
 
 MME_SEO_Settings::init();
 MME_SEO_Dashboard::init();

@@ -70,7 +70,7 @@ class MME_SEO_Dashboard {
 			self::SLUG,
 			$brand . ' · ' . __( 'Cài đặt', 'mme-seo-connector' ),
 			__( 'Cài đặt', 'mme-seo-connector' ),
-			MME_SEO_Install::CAP_MANAGE,
+			MME_SEO_Install::CAP_SETTINGS,
 			MME_SEO_Settings::PAGE,
 			array( 'MME_SEO_Settings', 'render' )
 		);
@@ -162,20 +162,19 @@ class MME_SEO_Dashboard {
 	 */
 	public static function freshness() {
 		$latest = MME_SEO_Periods::latest_published();
-		$paused = 'paused' === MME_SEO_Settings::service_state();
+		$inactive = MME_SEO_Settings::STATUS_INACTIVE === MME_SEO_Settings::status();
 
-		if ( $paused ) {
-			$contact = MME_SEO_Settings::contact();
+		if ( $inactive ) {
+			$contact = MME_SEO_Settings::agency_contact();
+			$who     = MME_SEO_Settings::agency_name() . ( '' !== $contact ? ' (' . $contact . ')' : '' );
 			$msg     = $latest
 				/* translators: %s: last data date. */
-				? sprintf( __( 'Gói dịch vụ SEO đã tạm dừng – số liệu không còn được cập nhật kể từ %s.', 'mme-seo-connector' ), self::format_date( $latest['data_through'] ) )
-				: __( 'Gói dịch vụ SEO đã tạm dừng.', 'mme-seo-connector' );
-			if ( '' !== $contact ) {
-				/* translators: %s: contact info. */
-				$msg .= ' ' . sprintf( __( 'Liên hệ %s để tiếp tục.', 'mme-seo-connector' ), $contact );
-			}
+				? sprintf( __( 'Số liệu SEO không còn được cập nhật kể từ %s.', 'mme-seo-connector' ), self::format_date( $latest['data_through'] ) )
+				: __( 'Số liệu SEO hiện không được cập nhật.', 'mme-seo-connector' );
+			/* translators: %s: agency name and contact. */
+			$msg .= ' ' . sprintf( __( 'Liên hệ %s để tiếp tục.', 'mme-seo-connector' ), $who );
 			return array(
-				'state'   => 'paused',
+				'state'   => 'inactive',
 				'message' => $msg,
 				'since'   => $latest ? $latest['data_through'] : null,
 				'period'  => $latest ? $latest['period'] : null,
@@ -208,9 +207,8 @@ class MME_SEO_Dashboard {
 			);
 		}
 
-		$report = $latest['report'];
-		$by     = ! empty( $report['prepared_by'] ) ? $report['prepared_by'] : MME_SEO_Settings::provider();
-		$parts  = array(
+		$by    = MME_SEO_Settings::agency_name();
+		$parts = array(
 			/* translators: %s: month (11/2026). */
 			sprintf( __( 'Báo cáo tháng %s', 'mme-seo-connector' ), self::format_month( $period ) ),
 			/* translators: %s: date. */
@@ -343,18 +341,18 @@ class MME_SEO_Dashboard {
 	private static function render_freshness_bar() {
 		$f      = self::freshness();
 		$labels = array(
-			'fresh'   => __( 'Đang cập nhật', 'mme-seo-connector' ),
-			'waiting' => __( 'Chờ kỳ mới', 'mme-seo-connector' ),
-			'paused'  => __( 'Gói tạm dừng', 'mme-seo-connector' ),
-			'empty'   => __( 'Chưa có báo cáo', 'mme-seo-connector' ),
+			'fresh'    => __( 'Đang cập nhật', 'mme-seo-connector' ),
+			'waiting'  => __( 'Chờ kỳ mới', 'mme-seo-connector' ),
+			'inactive' => __( 'Không hoạt động', 'mme-seo-connector' ),
+			'empty'    => __( 'Chưa có báo cáo', 'mme-seo-connector' ),
 		);
-		$provider = MME_SEO_Settings::provider();
-		$contact  = MME_SEO_Settings::contact();
+		$provider = MME_SEO_Settings::agency_name();
+		$contact  = MME_SEO_Settings::agency_contact();
 		?>
 		<div class="mme-seo-fresh mme-seo-fresh--<?php echo esc_attr( $f['state'] ); ?>" role="status">
 			<span class="mme-seo-fresh-badge"><span class="mme-seo-fresh-dot" aria-hidden="true"></span><?php echo esc_html( $labels[ $f['state'] ] ); ?></span>
 			<span class="mme-seo-fresh-msg"><?php echo esc_html( $f['message'] ); ?></span>
-			<?php if ( 'paused' !== $f['state'] && ( '' !== $provider || '' !== $contact ) ) : ?>
+			<?php if ( 'inactive' !== $f['state'] ) : ?>
 				<span class="mme-seo-fresh-contact">
 					<?php
 					$bits = array();
@@ -416,9 +414,7 @@ class MME_SEO_Dashboard {
 			<section class="mme-seo-card mme-seo-note">
 				<h2><?php esc_html_e( 'Ghi chú của chuyên viên', 'mme-seo-connector' ); ?></h2>
 				<div class="mme-seo-note-body"><?php echo wp_kses_post( wpautop( $r['note'] ) ); ?></div>
-				<?php if ( ! empty( $r['prepared_by'] ) ) : ?>
-					<p class="mme-seo-sub">— <?php echo esc_html( $r['prepared_by'] ); ?></p>
-				<?php endif; ?>
+				<p class="mme-seo-sub">— <?php echo esc_html( MME_SEO_Settings::agency_name() ); ?></p>
 			</section>
 		<?php endif; ?>
 		<?php

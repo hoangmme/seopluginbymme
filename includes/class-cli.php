@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  *     wp mme-seo import report-2026-11.json
  *     wp mme-seo preview 2026-11
  *     wp mme-seo publish 2026-11
- *     wp mme-seo service paused
+ *     wp mme-seo status inactive
  *     wp mme-seo grant mme
  */
 class MME_SEO_CLI {
@@ -119,7 +119,7 @@ class MME_SEO_CLI {
 		WP_CLI::line( "Kỳ:              {$row['period']}  [{$row['status']}]" );
 		WP_CLI::line( "Số liệu đến:     {$row['data_through']}" );
 		WP_CLI::line( 'Kỳ tiếp dự kiến: ' . ( $row['next_update_eta'] ? $row['next_update_eta'] : '(tự tính)' ) );
-		WP_CLI::line( 'Thực hiện bởi:   ' . ( isset( $r['prepared_by'] ) ? $r['prepared_by'] : '-' ) );
+		WP_CLI::line( 'Thực hiện bởi:   ' . MME_SEO_Settings::agency_name() . ( ! empty( $r['prepared_by'] ) ? " (prepared_by trong JSON: {$r['prepared_by']})" : '' ) );
 		WP_CLI::line( "Import lúc:      {$row['imported_at']} UTC" );
 		if ( $row['published_at'] ) {
 			WP_CLI::line( "Xuất bản lúc:    {$row['published_at']} UTC" );
@@ -251,27 +251,37 @@ class MME_SEO_CLI {
 	}
 
 	/**
-	 * Show or set the service state shown in the status bar.
+	 * Show or set the status (Active/Inactive) shown in the status bar.
+	 *
+	 * When inactive, the dashboard says the data is no longer updated since
+	 * the latest period's data_through. Only MME (WP-CLI or mme_seo_manage) can change it.
 	 *
 	 * ## OPTIONS
 	 *
-	 * [<state>]
-	 * : active or paused. Omit to print the current state.
+	 * [<status>]
+	 * : active or inactive. Omit to print the current status.
 	 * ---
 	 * options:
 	 *   - active
-	 *   - paused
+	 *   - inactive
 	 * ---
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp mme-seo status
+	 *     wp mme-seo status inactive
+	 *
+	 * @alias service
 	 *
 	 * @param array $args Positional args.
 	 */
-	public function service( $args ) {
+	public function status( $args ) {
 		if ( empty( $args ) ) {
-			WP_CLI::line( MME_SEO_Settings::service_state() );
+			WP_CLI::line( MME_SEO_Settings::status() );
 			return;
 		}
-		update_option( 'mme_seo_service_state', $args[0] );
-		WP_CLI::success( 'paused' === $args[0] ? 'Đã đặt gói dịch vụ: tạm dừng.' : 'Đã đặt gói dịch vụ: đang hoạt động.' );
+		update_option( 'mme_seo_status', $args[0] );
+		WP_CLI::success( 'Trạng thái: ' . MME_SEO_Settings::status_label( MME_SEO_Settings::status() ) . '.' );
 	}
 
 	/**

@@ -12,12 +12,18 @@ defined( 'ABSPATH' ) || exit;
  */
 class MME_SEO_Install {
 
-	const DB_VERSION        = '1';
+	const DB_VERSION        = '2';
 	const DB_VERSION_OPTION = 'mme_seo_db_version';
 
 	const CAP_MANAGE = 'mme_seo_manage';
 	const CAP_VIEW   = 'mme_seo_view';
 	const CAP_APPLY  = 'mme_seo_apply';
+
+	/**
+	 * Virtual (never stored) capability for the settings screen: granted to users
+	 * with manage_options or mme_seo_manage. The status field inside it needs mme_seo_manage.
+	 */
+	const CAP_SETTINGS = 'mme_seo_settings';
 
 	/**
 	 * Default role → capabilities. `mme_seo_manage` is intentionally granted to no role:
@@ -43,6 +49,8 @@ class MME_SEO_Install {
 			self::DB_VERSION_OPTION,
 			'mme_seo_brand_name',
 			'mme_seo_logo_url',
+			'mme_seo_status',
+			// Removed in 0.2.0, listed so uninstall cleans up old installs.
 			'mme_seo_provider',
 			'mme_seo_contact',
 			'mme_seo_service_state',
@@ -65,8 +73,23 @@ class MME_SEO_Install {
 	public static function activate() {
 		self::create_tables();
 		self::add_role_caps();
-		add_option( 'mme_seo_service_state', 'active' );
+		self::migrate_options();
+		add_option( 'mme_seo_status', 'active' );
 		update_option( self::DB_VERSION_OPTION, self::DB_VERSION );
+	}
+
+	/**
+	 * 0.1 → 0.2: mme_seo_service_state (active|paused) becomes mme_seo_status (active|inactive);
+	 * provider/contact are no longer options (see includes/agency.php).
+	 */
+	private static function migrate_options() {
+		$old = get_option( 'mme_seo_service_state', null );
+		if ( null !== $old && false === get_option( 'mme_seo_status', false ) ) {
+			add_option( 'mme_seo_status', 'paused' === $old ? 'inactive' : 'active' );
+		}
+		delete_option( 'mme_seo_service_state' );
+		delete_option( 'mme_seo_provider' );
+		delete_option( 'mme_seo_contact' );
 	}
 
 	/**
@@ -124,14 +147,18 @@ class MME_SEO_Install {
 	}
 
 	/**
-	 * `user_has_cap` filter: a user with mme_seo_manage can also view.
+	 * `user_has_cap` filter: mme_seo_manage implies mme_seo_view; mme_seo_settings
+	 * (virtual) goes to users with manage_options or mme_seo_manage.
 	 *
 	 * @param array $allcaps Capabilities of the user.
 	 * @return array
 	 */
-	public static function manage_implies_view( $allcaps ) {
+	public static function virtual_caps( $allcaps ) {
 		if ( ! empty( $allcaps[ self::CAP_MANAGE ] ) ) {
 			$allcaps[ self::CAP_VIEW ] = true;
+		}
+		if ( ! empty( $allcaps[ self::CAP_MANAGE ] ) || ! empty( $allcaps['manage_options'] ) ) {
+			$allcaps[ self::CAP_SETTINGS ] = true;
 		}
 		return $allcaps;
 	}
