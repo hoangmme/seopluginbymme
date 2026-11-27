@@ -13,11 +13,14 @@ defined( 'ABSPATH' ) || exit;
 /** Name shown as "Thực hiện bởi …" and "cập nhật bởi …". */
 define( 'MME_SEO_AGENCY_NAME', 'MME' );
 
-/** TODO: MME phone number, e.g. '0900 000 000'. */
-define( 'MME_SEO_AGENCY_PHONE', '' );
+/** Phone as displayed. */
+define( 'MME_SEO_AGENCY_PHONE', '0906 220 284' );
 
-/** TODO: MME contact email, e.g. 'seo@mme.vn'. */
-define( 'MME_SEO_AGENCY_EMAIL', '' );
+/** Phone in international form, used for the tel: link. */
+define( 'MME_SEO_AGENCY_PHONE_TEL', '+84906220284' );
 
-/** TODO: MME website, e.g. 'https://mme.vn'. */
-define( 'MME_SEO_AGENCY_WEBSITE', '' );
+/** Contact email. */
+define( 'MME_SEO_AGENCY_EMAIL', 'admin@mme.vn' );
+
+/** Website. */
+define( 'MME_SEO_AGENCY_WEBSITE', 'https://mme.vn' );

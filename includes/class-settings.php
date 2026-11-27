@@ -97,6 +97,27 @@ class MME_SEO_Settings {
 	}
 
 	/**
+	 * Agency contact as escaped HTML links (tel:, mailto:, website); empty parts are skipped.
+	 *
+	 * @return string Safe HTML.
+	 */
+	public static function agency_contact_html() {
+		$links = array();
+		if ( '' !== trim( MME_SEO_AGENCY_PHONE ) ) {
+			$tel     = '' !== trim( MME_SEO_AGENCY_PHONE_TEL ) ? MME_SEO_AGENCY_PHONE_TEL : preg_replace( '/[^0-9+]/', '', MME_SEO_AGENCY_PHONE );
+			$links[] = '<a href="' . esc_url( 'tel:' . $tel, array( 'tel' ) ) . '">' . esc_html( MME_SEO_AGENCY_PHONE ) . '</a>';
+		}
+		if ( '' !== trim( MME_SEO_AGENCY_EMAIL ) && is_email( MME_SEO_AGENCY_EMAIL ) ) {
+			$links[] = '<a href="' . esc_url( 'mailto:' . MME_SEO_AGENCY_EMAIL, array( 'mailto' ) ) . '">' . esc_html( MME_SEO_AGENCY_EMAIL ) . '</a>';
+		}
+		if ( '' !== trim( MME_SEO_AGENCY_WEBSITE ) ) {
+			$label   = untrailingslashit( preg_replace( '~^https?://(www\.)?~i', '', MME_SEO_AGENCY_WEBSITE ) );
+			$links[] = '<a href="' . esc_url( MME_SEO_AGENCY_WEBSITE ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $label ) . '</a>';
+		}
+		return implode( ' · ', $links );
+	}
+
+	/**
 	 * active|inactive.
 	 *
 	 * @return string
@@ -233,8 +254,8 @@ class MME_SEO_Settings {
 						<th scope="row"><?php esc_html_e( 'Thực hiện bởi', 'mme-seo-connector' ); ?></th>
 						<td>
 							<strong><?php echo esc_html( self::agency_name() ); ?></strong>
-							<?php if ( '' !== self::agency_contact() ) : ?>
-								<p class="description"><?php echo esc_html( self::agency_contact() ); ?></p>
+							<?php if ( '' !== self::agency_contact_html() ) : ?>
+								<p class="description"><?php echo self::agency_contact_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in agency_contact_html(). ?></p>
 							<?php endif; ?>
 						</td>
 					</tr>

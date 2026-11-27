@@ -165,14 +165,12 @@ class MME_SEO_Dashboard {
 		$inactive = MME_SEO_Settings::STATUS_INACTIVE === MME_SEO_Settings::status();
 
 		if ( $inactive ) {
-			$contact = MME_SEO_Settings::agency_contact();
-			$who     = MME_SEO_Settings::agency_name() . ( '' !== $contact ? ' (' . $contact . ')' : '' );
-			$msg     = $latest
+			$msg = $latest
 				/* translators: %s: last data date. */
 				? sprintf( __( 'Số liệu SEO không còn được cập nhật kể từ %s.', 'mme-seo-connector' ), self::format_date( $latest['data_through'] ) )
 				: __( 'Số liệu SEO hiện không được cập nhật.', 'mme-seo-connector' );
 			/* translators: %s: agency name and contact. */
-			$msg .= ' ' . sprintf( __( 'Liên hệ %s để tiếp tục.', 'mme-seo-connector' ), $who );
+			$msg .= ' ' . sprintf( __( 'Liên hệ %s để tiếp tục.', 'mme-seo-connector' ), MME_SEO_Settings::agency_name() );
 			return array(
 				'state'   => 'inactive',
 				'message' => $msg,
@@ -347,27 +345,20 @@ class MME_SEO_Dashboard {
 			'empty'    => __( 'Chưa có báo cáo', 'mme-seo-connector' ),
 		);
 		$provider = MME_SEO_Settings::agency_name();
-		$contact  = MME_SEO_Settings::agency_contact();
+		$contact  = MME_SEO_Settings::agency_contact_html();
 		?>
 		<div class="mme-seo-fresh mme-seo-fresh--<?php echo esc_attr( $f['state'] ); ?>" role="status">
 			<span class="mme-seo-fresh-badge"><span class="mme-seo-fresh-dot" aria-hidden="true"></span><?php echo esc_html( $labels[ $f['state'] ] ); ?></span>
 			<span class="mme-seo-fresh-msg"><?php echo esc_html( $f['message'] ); ?></span>
-			<?php if ( 'inactive' !== $f['state'] ) : ?>
-				<span class="mme-seo-fresh-contact">
-					<?php
-					$bits = array();
-					if ( '' !== $provider ) {
-						/* translators: %s: provider name. */
-						$bits[] = sprintf( __( 'Thực hiện bởi %s', 'mme-seo-connector' ), $provider );
-					}
-					if ( '' !== $contact ) {
-						/* translators: %s: contact. */
-						$bits[] = sprintf( __( 'Liên hệ: %s', 'mme-seo-connector' ), $contact );
-					}
-					echo esc_html( implode( ' · ', $bits ) );
-					?>
-				</span>
-			<?php endif; ?>
+			<span class="mme-seo-fresh-contact">
+				<?php
+				/* translators: %s: agency name. */
+				echo esc_html( sprintf( __( 'Thực hiện bởi %s', 'mme-seo-connector' ), $provider ) );
+				if ( '' !== $contact ) {
+					echo ' · ' . $contact; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in agency_contact_html().
+				}
+				?>
+			</span>
 		</div>
 		<?php
 	}

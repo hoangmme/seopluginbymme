@@ -21,7 +21,7 @@ Then upload the zip in **Plugins → Add New → Upload**, or over SSH:
 ```bash
 WP=/var/www/example.com/htdocs
 U=$(stat -c %U $WP/wp-load.php)       # run wp as the owner of the files
-sudo -H -u $U -- wp --path=$WP plugin install /tmp/mme-seo-connector-0.2.0.zip --activate
+sudo -H -u $U -- wp --path=$WP plugin install /tmp/mme-seo-connector-0.2.1.zip --activate
 sudo -H -u $U -- wp --path=$WP mme-seo grant <mme-user>   # MME's own account only
 ```
 
@@ -67,7 +67,7 @@ Calculated from the **latest published** period:
 |---|---|---|
 | 🟢 Đang cập nhật | today ≤ `next_update_eta` | "Báo cáo tháng 11/2026 · số liệu đến 26/11/2026 · cập nhật bởi MME ngày 27/11/2026 · kỳ tiếp theo dự kiến: 05/01/2027" |
 | 🟡 Chờ kỳ mới | today > `next_update_eta` and no newer period published | "Báo cáo tháng 12/2026 đang được chuẩn bị. Số liệu hiện có tính đến …" |
-| ⚪ Không hoạt động | `wp mme-seo status inactive` | "Số liệu SEO không còn được cập nhật kể từ 26/11/2026. Liên hệ MME (…) để tiếp tục." |
+| ⚪ Không hoạt động | `wp mme-seo status inactive` | "Số liệu SEO không còn được cập nhật kể từ 26/11/2026. Liên hệ MME để tiếp tục." + MME phone/email/website links |
 
 "Cập nhật bởi" is always MME (see [Agency](#agency-mme)), whatever `prepared_by` says in the JSON. The date shown is `data_through` (the last day of Search Console data), not the publish date. When `next_update_eta` is missing it defaults to the 10th of the month after next (2026-11 → 2027-01-10).
 
@@ -107,7 +107,7 @@ The settings page also lists the periods the viewer can see (drafts only for `mm
 
 ## Agency (MME)
 
-The performer name and contact are not settings. They are constants in [`includes/agency.php`](includes/agency.php): `MME_SEO_AGENCY_NAME` (`MME`), `MME_SEO_AGENCY_PHONE`, `MME_SEO_AGENCY_EMAIL`, `MME_SEO_AGENCY_WEBSITE`. Phone, email and website are still TODO placeholders (empty, so hidden). Edit them there and release a new version.
+The performer name and contact are not settings. They are constants in [`includes/agency.php`](includes/agency.php): `MME_SEO_AGENCY_NAME` (`MME`), `MME_SEO_AGENCY_PHONE` (`0906 220 284`), `MME_SEO_AGENCY_PHONE_TEL` (`+84906220284`, for the tel: link), `MME_SEO_AGENCY_EMAIL` (`admin@mme.vn`), `MME_SEO_AGENCY_WEBSITE` (`https://mme.vn`). The status bar shows them as links in every state ("Thực hiện bởi MME · 0906 220 284 · admin@mme.vn · mme.vn"); an empty value is hidden. Edit them there and release a new version.
 
 Upgrading from 0.1.0 converts `mme_seo_service_state` (`paused` → `inactive`) to `mme_seo_status` and deletes the old provider/contact options.
 

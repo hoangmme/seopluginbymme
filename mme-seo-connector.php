@@ -3,7 +3,7 @@
  * Plugin Name:       MME SEO Connector
  * Plugin URI:        https://github.com/hoangmme/seopluginbymme
  * Description:       Hiển thị báo cáo SEO hằng tháng do MME thực hiện ngay trong wp-admin. Dữ liệu được MME đẩy vào qua WP-CLI; plugin không gọi ra ngoài.
- * Version:           0.2.0
+ * Version:           0.2.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            MME
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MME_SEO_VERSION', '0.2.0' );
+define( 'MME_SEO_VERSION', '0.2.1' );
 define( 'MME_SEO_FILE', __FILE__ );
 define( 'MME_SEO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MME_SEO_URL', plugin_dir_url( __FILE__ ) );
