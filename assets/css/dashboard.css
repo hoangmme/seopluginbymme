@@ -177,3 +177,88 @@
 	.mme-seo-log li .mme-seo-log-title, .mme-seo-log li .mme-seo-log-detail, .mme-seo-log li .mme-seo-log-url { grid-column: 1 / -1; }
 	.mme-seo-kpi-value { font-size: 22px; }
 }
+
+/* ---- v2: tiers, source labels, tabs ---- */
+.mme-seo-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mme-seo-tabs { margin-bottom: 16px; }
+.mme-seo-print-title { display: none; }
+.mme-seo-tier {
+	display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px;
+	margin: 28px 0 12px; padding: 0 0 8px; border-bottom: 2px solid var(--mme-border);
+}
+.mme-seo-tier:first-of-type { margin-top: 8px; }
+.mme-seo-tier--gsc { border-bottom-color: var(--mme-series); }
+.mme-seo-tier--mme { border-bottom-color: #6250d6; }
+.mme-seo-tier--work { border-bottom-color: #50575e; }
+.mme-seo-tier-title { margin: 0; font-size: 18px; }
+.mme-seo-source { margin: 2px 0 0; color: var(--mme-muted); font-size: 12px; }
+.mme-seo-hint { margin: 0 0 12px; color: var(--mme-text-2); font-size: 13px; max-width: 900px; }
+.mme-seo-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 12px; margin-bottom: 12px; }
+.mme-seo-card-head h3 { margin: 0; font-size: 15px; }
+.mme-seo-card h4 { margin: 12px 0 6px; font-size: 13px; }
+.mme-seo-gsc { white-space: nowrap; }
+.mme-seo-gsc-link { text-decoration: none; font-size: 12px; opacity: .7; }
+.mme-seo-gsc-link:hover, .mme-seo-gsc-link:focus { opacity: 1; }
+.mme-seo-filter { margin: 0 0 8px; }
+.mme-seo-query { overflow-wrap: anywhere; }
+.mme-seo-na { color: var(--mme-muted); font-style: italic; }
+.mme-seo-grid--inner { gap: 24px; }
+.mme-seo-scroll--tall { max-height: 640px; overflow-y: auto; }
+.mme-seo-table--compact th, .mme-seo-table--compact td { padding: 4px 8px; }
+.mme-seo-actions { white-space: nowrap; text-align: right; }
+.mme-chart-bar { fill: #86b6ef; }
+.mme-chart-bar.is-current { fill: var(--mme-series); }
+.mme-chart-axis.is-current { fill: var(--mme-text); font-weight: 600; }
+.mme-seo-share { display: inline-block; width: 80px; height: 8px; background: #f0f0f1; border-radius: 4px; vertical-align: middle; overflow: hidden; }
+.mme-seo-share span { display: block; height: 100%; background: var(--mme-series); border-radius: 4px; }
+.mme-seo-progress { height: 8px; background: #f0f0f1; border-radius: 4px; overflow: hidden; margin-bottom: 12px; }
+.mme-seo-progress span { display: block; height: 100%; background: var(--mme-good); }
+.mme-seo-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 0 0 8px; }
+.mme-seo-stats div { border: 1px solid var(--mme-border); border-radius: 4px; padding: 8px 10px; }
+.mme-seo-stats dt { color: var(--mme-text-2); font-size: 12px; }
+.mme-seo-stats dd { margin: 2px 0 0; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mme-seo-stats dd.mme-seo-na { font-size: 14px; font-weight: 400; }
+.mme-seo-issues { margin: 0; padding: 0; list-style: none; }
+.mme-seo-issues li { padding: 6px 0; border-bottom: 1px solid var(--mme-grid); margin: 0; }
+.mme-seo-sev { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 10px; background: #f0f0f1; }
+.mme-seo-sev--critical, .mme-seo-sev--high { background: #fcf0f1; color: var(--mme-bad); }
+.mme-seo-sev--medium { background: var(--mme-warn-bg); color: var(--mme-warn); }
+.mme-seo-tag--published, .mme-seo-tag--live { background: var(--mme-good-bg); color: var(--mme-good); }
+.mme-seo-tag--writing, .mme-seo-tag--needs_work { background: var(--mme-warn-bg); color: var(--mme-warn); }
+.mme-seo-todo { margin: 0; padding: 0; list-style: none; }
+.mme-seo-todo li { padding: 8px 0; border-bottom: 1px solid var(--mme-grid); margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.mme-seo-todo li.is-done .mme-seo-log-title { text-decoration: line-through; color: var(--mme-muted); }
+.mme-seo-todo form { margin: 0; }
+.mme-seo-todo label { display: inline-flex; gap: 8px; align-items: baseline; cursor: pointer; }
+.mme-seo-plan li > span:first-child:empty { display: block; }
+
+/* wp-admin Dashboard widget */
+.mme-seo-widget-status { margin-top: 0; padding: 6px 10px; border-left: 4px solid var(--mme-good, #007a29); background: #e6f4ea; }
+.mme-seo-widget-status--waiting { border-left-color: #dba617; background: #fcf3dc; }
+.mme-seo-widget-status--inactive, .mme-seo-widget-status--empty { border-left-color: #a7aaad; background: #f0f0f1; }
+.mme-seo-widget-source { color: #787c82; font-size: 12px; margin: 8px 0 4px; }
+.mme-seo-widget-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin: 0 0 8px; }
+.mme-seo-widget-stats li { margin: 0; }
+.mme-seo-widget-stats strong { font-size: 16px; }
+
+/* ---- Print / PDF ---- */
+@media print {
+	#adminmenumain, #wpadminbar, #wpfooter, #screen-meta, #screen-meta-links, .notice, .update-nag,
+	.mme-seo-tabs, .mme-seo-picker, .mme-seo-print, .mme-seo-gsc, .mme-seo-gsc-link, .mme-seo-filter,
+	.mme-seo-actions, .mme-seo-noprint, .mme-chart-tip, .mme-seo-todo noscript { display: none !important; }
+	html, body, #wpwrap, #wpcontent, #wpbody, #wpbody-content { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+	#wpcontent { margin-left: 0 !important; }
+	.mme-seo { max-width: none; font-size: 11px; }
+	.mme-seo-print-title { display: block; font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+	.mme-seo-card, .mme-seo-kpi, .mme-seo-fresh, .mme-seo-tier { break-inside: avoid; page-break-inside: avoid; }
+	.mme-seo-card { border-color: #ccc; }
+	.mme-seo-grid { display: block; }
+	.mme-seo-charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+	.mme-chart-svg { width: 100%; height: auto; }
+	.mme-seo-grid > .mme-seo-card { margin-bottom: 12px; }
+	.mme-seo-scroll, .mme-seo-scroll--tall { overflow: visible; max-height: none; }
+	.mme-seo-table tr[hidden] { display: table-row !important; }
+	.mme-seo a { color: inherit; text-decoration: none; }
+	.mme-seo-fresh, .mme-seo-draft, .mme-seo-kpi, .mme-chart-bar, .mme-chart-line { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+	@page { margin: 14mm 12mm; }
+}

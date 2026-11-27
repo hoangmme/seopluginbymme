@@ -2,12 +2,19 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/hoangmme/seopluginbymme/schema/report-period.v1.json",
   "title": "MME SEO report period, version 1",
-  "description": "One calendar month of SEO results and work, prepared by MME and pushed into WordPress. Contract between MME and the MME SEO Connector plugin.",
+  "description": "One calendar month of SEO results and work, prepared by MME and pushed into WordPress. Contract between MME and the MME SEO Connector plugin. Version 1 is extended additively: every field added after 0.2 is optional, so older files stay valid.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "period", "data_through", "totals"],
+  "required": [
+    "schema",
+    "period",
+    "data_through",
+    "totals"
+  ],
   "properties": {
-    "schema": { "const": "mme-seo/report-period@1" },
+    "schema": {
+      "const": "mme-seo/report-period@1"
+    },
     "period": {
       "type": "string",
       "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
@@ -19,19 +26,50 @@
       "description": "Last day of Search Console data in this period (YYYY-MM-DD). Must fall inside the period month."
     },
     "next_update_eta": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "format": "date",
       "description": "When the next period is expected. After this date without a new period the status bar turns to 'waiting'."
     },
-    "prepared_by": { "type": "string", "maxLength": 200 },
+    "prepared_by": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "period_start": {
+      "type": "string",
+      "format": "date",
+      "description": "First day of the GSC date range (normally the 1st of the month). Defaults to YYYY-MM-01."
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date",
+      "description": "Last day of the GSC date range (normally the last day of the month). Defaults to data_through."
+    },
+    "gsc_property": {
+      "type": "string",
+      "pattern": "^(sc-domain:[A-Za-z0-9.-]+|https?://\\S+)$",
+      "maxLength": 300,
+      "description": "Search Console property, used for the 'Đối chiếu trên Google Search Console' links."
+    },
     "note": {
       "type": "string",
       "maxLength": 20000,
       "description": "Specialist note. Minimal HTML allowed (filtered by wp_kses_post)."
     },
-    "totals": { "$ref": "#/$defs/totals" },
+    "totals": {
+      "$ref": "#/$defs/totals"
+    },
     "prev_totals": {
-      "oneOf": [ { "$ref": "#/$defs/totals" }, { "type": "null" } ]
+      "oneOf": [
+        {
+          "$ref": "#/$defs/totals"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "daily": {
       "type": "array",
@@ -39,13 +77,28 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["date", "clicks", "impressions"],
+        "required": [
+          "date",
+          "clicks",
+          "impressions"
+        ],
         "properties": {
-          "date": { "type": "string", "format": "date" },
-          "clicks": { "$ref": "#/$defs/count" },
-          "impressions": { "$ref": "#/$defs/count" },
-          "ctr": { "$ref": "#/$defs/ratio" },
-          "position": { "$ref": "#/$defs/position" }
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "clicks": {
+            "$ref": "#/$defs/count"
+          },
+          "impressions": {
+            "$ref": "#/$defs/count"
+          },
+          "ctr": {
+            "$ref": "#/$defs/ratio"
+          },
+          "position": {
+            "$ref": "#/$defs/position"
+          }
         }
       }
     },
@@ -55,15 +108,33 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["url", "clicks", "impressions"],
+        "required": [
+          "url",
+          "clicks",
+          "impressions"
+        ],
         "properties": {
-          "url": { "$ref": "#/$defs/url" },
-          "clicks": { "$ref": "#/$defs/count" },
-          "impressions": { "$ref": "#/$defs/count" },
-          "ctr": { "$ref": "#/$defs/ratio" },
-          "position": { "$ref": "#/$defs/position" },
-          "change_clicks": { "type": "integer" },
-          "change_impressions": { "type": "integer" }
+          "url": {
+            "$ref": "#/$defs/url"
+          },
+          "clicks": {
+            "$ref": "#/$defs/count"
+          },
+          "impressions": {
+            "$ref": "#/$defs/count"
+          },
+          "ctr": {
+            "$ref": "#/$defs/ratio"
+          },
+          "position": {
+            "$ref": "#/$defs/position"
+          },
+          "change_clicks": {
+            "type": "integer"
+          },
+          "change_impressions": {
+            "type": "integer"
+          }
         }
       }
     },
@@ -73,13 +144,34 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["query", "clicks", "impressions"],
+        "required": [
+          "query",
+          "clicks",
+          "impressions"
+        ],
         "properties": {
-          "query": { "type": "string", "minLength": 1, "maxLength": 500 },
-          "clicks": { "$ref": "#/$defs/count" },
-          "impressions": { "$ref": "#/$defs/count" },
-          "ctr": { "$ref": "#/$defs/ratio" },
-          "position": { "$ref": "#/$defs/position" }
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "clicks": {
+            "$ref": "#/$defs/count"
+          },
+          "impressions": {
+            "$ref": "#/$defs/count"
+          },
+          "ctr": {
+            "$ref": "#/$defs/ratio"
+          },
+          "position": {
+            "$ref": "#/$defs/position"
+          },
+          "group": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Optional group for the filter (e.g. brand, svr, eudr)."
+          }
         }
       }
     },
@@ -89,13 +181,50 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["keyword"],
+        "required": [
+          "keyword"
+        ],
         "properties": {
-          "keyword": { "type": "string", "minLength": 1, "maxLength": 500 },
-          "lang": { "$ref": "#/$defs/lang" },
-          "start": { "oneOf": [ { "$ref": "#/$defs/position" }, { "type": "null" } ], "description": "Position at start of month; null = not ranked." },
-          "end": { "oneOf": [ { "$ref": "#/$defs/position" }, { "type": "null" } ], "description": "Position at end of month; null = not ranked." },
-          "url": { "oneOf": [ { "$ref": "#/$defs/url" }, { "type": "null" } ] }
+          "keyword": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "lang": {
+            "$ref": "#/$defs/lang"
+          },
+          "start": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/position"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Position at start of month; null = not ranked."
+          },
+          "end": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/position"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Position at end of month; null = not ranked."
+          },
+          "url": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/url"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
         }
       }
     },
@@ -106,19 +235,39 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "targets": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "queries": {
             "type": "array",
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["query"],
+              "required": [
+                "query"
+              ],
               "properties": {
-                "query": { "type": "string", "minLength": 1 },
-                "clicks": { "$ref": "#/$defs/count" },
-                "impressions": { "$ref": "#/$defs/count" },
-                "ctr": { "$ref": "#/$defs/ratio" },
-                "position": { "$ref": "#/$defs/position" }
+                "query": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                },
+                "clicks": {
+                  "$ref": "#/$defs/count"
+                },
+                "impressions": {
+                  "$ref": "#/$defs/count"
+                },
+                "ctr": {
+                  "$ref": "#/$defs/ratio"
+                },
+                "position": {
+                  "$ref": "#/$defs/position"
+                }
               }
             }
           },
@@ -127,13 +276,525 @@
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["period", "keyword"],
+              "required": [
+                "period",
+                "keyword"
+              ],
               "properties": {
-                "period": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$" },
-                "keyword": { "type": "string", "minLength": 1 },
-                "position": { "oneOf": [ { "$ref": "#/$defs/position" }, { "type": "null" } ] }
+                "period": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+                },
+                "keyword": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "position": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/position"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
               }
             }
+          }
+        }
+      }
+    },
+    "countries": {
+      "type": "array",
+      "maxItems": 300,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "country",
+          "clicks",
+          "impressions"
+        ],
+        "properties": {
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{3}$",
+            "description": "ISO 3166-1 alpha-3 as returned by GSC (e.g. vnm, IND)."
+          },
+          "clicks": {
+            "$ref": "#/$defs/count"
+          },
+          "impressions": {
+            "$ref": "#/$defs/count"
+          },
+          "ctr": {
+            "$ref": "#/$defs/ratio"
+          },
+          "position": {
+            "$ref": "#/$defs/position"
+          }
+        }
+      }
+    },
+    "devices": {
+      "type": "array",
+      "maxItems": 300,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "device",
+          "clicks",
+          "impressions"
+        ],
+        "properties": {
+          "device": {
+            "enum": [
+              "DESKTOP",
+              "MOBILE",
+              "TABLET",
+              "desktop",
+              "mobile",
+              "tablet"
+            ]
+          },
+          "clicks": {
+            "$ref": "#/$defs/count"
+          },
+          "impressions": {
+            "$ref": "#/$defs/count"
+          },
+          "ctr": {
+            "$ref": "#/$defs/ratio"
+          },
+          "position": {
+            "$ref": "#/$defs/position"
+          }
+        }
+      }
+    },
+    "mme": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Tier 2: MME metrics Google does not provide. Every block carries its source and measurement date; null values are shown as 'Chưa đo'.",
+      "properties": {
+        "keywords": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "rows"
+          ],
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/source"
+            },
+            "measured_at": {
+              "$ref": "#/$defs/nullable_date"
+            },
+            "rows": {
+              "type": "array",
+              "maxItems": 500,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "keyword"
+                ],
+                "properties": {
+                  "keyword": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "group": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "market": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "description": "Country/language, e.g. US/en."
+                  },
+                  "volume": {
+                    "$ref": "#/$defs/nullable_count"
+                  },
+                  "difficulty": {
+                    "oneOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "intent": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 50
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "rank": {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Tracked position; null = not measured."
+                  },
+                  "prev_rank": {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "url": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/url"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "competitors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "rows"
+          ],
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/source"
+            },
+            "measured_at": {
+              "$ref": "#/$defs/nullable_date"
+            },
+            "rows": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "domain"
+                ],
+                "properties": {
+                  "domain": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "keywords_shared": {
+                    "$ref": "#/$defs/nullable_count"
+                  },
+                  "avg_position": {
+                    "$ref": "#/$defs/nullable_number"
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
+        "backlinks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source"
+          ],
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/source"
+            },
+            "measured_at": {
+              "$ref": "#/$defs/nullable_date"
+            },
+            "backlinks": {
+              "$ref": "#/$defs/nullable_count"
+            },
+            "referring_domains": {
+              "$ref": "#/$defs/nullable_count"
+            },
+            "spam_score": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "new_domains": {
+              "$ref": "#/$defs/nullable_count"
+            },
+            "lost_domains": {
+              "$ref": "#/$defs/nullable_count"
+            },
+            "top_domains": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "domain"
+                ],
+                "properties": {
+                  "domain": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "backlinks": {
+                    "$ref": "#/$defs/nullable_count"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "technical": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source"
+          ],
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/source"
+            },
+            "measured_at": {
+              "$ref": "#/$defs/nullable_date"
+            },
+            "score": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "issues": {
+              "type": "array",
+              "maxItems": 200,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "title"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "severity": {
+                    "enum": [
+                      "critical",
+                      "high",
+                      "medium",
+                      "low"
+                    ]
+                  },
+                  "count": {
+                    "$ref": "#/$defs/nullable_count"
+                  },
+                  "status": {
+                    "enum": [
+                      "open",
+                      "fixed",
+                      "in_progress"
+                    ]
+                  },
+                  "url": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/url"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pillars": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title"
+            ],
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "url": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/url"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "enum": [
+                  "live",
+                  "needs_work",
+                  "planned"
+                ]
+              },
+              "role": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "keywords": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            }
+          }
+        },
+        "roadmap": {
+          "type": "array",
+          "maxItems": 300,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title"
+            ],
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "pillar": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "lang": {
+                "$ref": "#/$defs/lang"
+              },
+              "keyword": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "status": {
+                "enum": [
+                  "planned",
+                  "writing",
+                  "published"
+                ],
+                "description": "Planned status; the dashboard checks the site and shows the real status when the URL/slug exists."
+              },
+              "url": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/url"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "slug": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "maxLength": 200
+              }
+            }
+          }
+        }
+      }
+    },
+    "client_todo": {
+      "type": "array",
+      "maxItems": 100,
+      "description": "Tasks for the client. Ticks are stored on the site per period; 'done' is only the initial value.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "due": {
+            "type": "string",
+            "format": "date"
+          },
+          "done": {
+            "type": "boolean"
           }
         }
       }
@@ -144,13 +805,45 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["date", "type", "title"],
+        "required": [
+          "date",
+          "type",
+          "title"
+        ],
         "properties": {
-          "date": { "type": "string", "format": "date" },
-          "type": { "enum": ["technical", "onpage", "content", "redirect", "link", "report"] },
-          "title": { "type": "string", "minLength": 1, "maxLength": 500 },
-          "detail": { "type": "string", "maxLength": 5000 },
-          "url": { "oneOf": [ { "$ref": "#/$defs/url" }, { "type": "null" } ] }
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "type": {
+            "enum": [
+              "technical",
+              "onpage",
+              "content",
+              "redirect",
+              "link",
+              "report"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "url": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/url"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
         }
       }
     },
@@ -160,12 +853,34 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["title"],
+        "required": [
+          "title"
+        ],
         "properties": {
-          "title": { "type": "string", "minLength": 1, "maxLength": 500 },
-          "detail": { "type": "string", "maxLength": 5000 },
-          "priority": { "type": "integer", "minimum": 1, "maximum": 5 },
-          "url": { "oneOf": [ { "$ref": "#/$defs/url" }, { "type": "null" } ] }
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "url": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/url"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
         }
       }
     },
@@ -176,33 +891,120 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["url", "field", "proposed"],
+        "required": [
+          "url",
+          "field",
+          "proposed"
+        ],
         "properties": {
-          "url": { "$ref": "#/$defs/url" },
-          "lang": { "$ref": "#/$defs/lang" },
-          "field": { "enum": ["title", "description", "focus_keyword"] },
-          "proposed": { "type": "string", "minLength": 1, "maxLength": 1000 },
-          "reason": { "type": "string", "maxLength": 2000 }
+          "url": {
+            "$ref": "#/$defs/url"
+          },
+          "lang": {
+            "$ref": "#/$defs/lang"
+          },
+          "field": {
+            "enum": [
+              "title",
+              "description",
+              "focus_keyword"
+            ]
+          },
+          "proposed": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000
+          }
         }
       }
     }
   },
   "$defs": {
-    "count": { "type": "integer", "minimum": 0 },
-    "ratio": { "type": "number", "minimum": 0, "maximum": 1 },
-    "position": { "type": "number", "minimum": 0 },
-    "url": { "type": "string", "pattern": "^https?://", "maxLength": 2000 },
-    "lang": { "type": "string", "pattern": "^[a-z]{2,3}([_-][A-Za-z]{2,4})?$" },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "position": {
+      "type": "number",
+      "minimum": 0
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https?://",
+      "maxLength": 2000
+    },
+    "lang": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}([_-][A-Za-z]{2,4})?$"
+    },
     "totals": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["clicks", "impressions"],
+      "required": [
+        "clicks",
+        "impressions"
+      ],
       "properties": {
-        "clicks": { "$ref": "#/$defs/count" },
-        "impressions": { "$ref": "#/$defs/count" },
-        "ctr": { "$ref": "#/$defs/ratio" },
-        "position": { "$ref": "#/$defs/position" }
+        "clicks": {
+          "$ref": "#/$defs/count"
+        },
+        "impressions": {
+          "$ref": "#/$defs/count"
+        },
+        "ctr": {
+          "$ref": "#/$defs/ratio"
+        },
+        "position": {
+          "$ref": "#/$defs/position"
+        }
       }
+    },
+    "nullable_count": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/count"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "nullable_number": {
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "nullable_date": {
+      "oneOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Where the numbers come from, e.g. 'DataForSEO Backlinks'."
     }
   }
 }

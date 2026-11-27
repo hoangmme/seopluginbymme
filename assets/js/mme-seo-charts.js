@@ -216,5 +216,94 @@
 		} );
 	}
 
-	global.MMESeoCharts = { line: line, format: fmt };
+	/**
+	 * Draw a vertical bar chart (one bar per category, e.g. month).
+	 *
+	 * @param {HTMLElement} container
+	 * @param {{x: string, y: number|null, highlight?: boolean, note?: string}[]} points
+	 * @param {{label?: string, decimals?: number, height?: number}} opts
+	 */
+	function bars( container, points, opts ) {
+		opts = opts || {};
+		var height = opts.height || 180;
+		var pad = { top: 12, right: 8, bottom: 26, left: 44 };
+
+		function render() {
+			container.innerHTML = '';
+			container.style.position = 'relative';
+			var width = Math.max( container.clientWidth, 240 );
+			var w = width - pad.left - pad.right;
+			var h = height - pad.top - pad.bottom;
+			var values = points.map( function ( p ) {
+				return p.y || 0;
+			} );
+			var scale = niceScale( 0, Math.max.apply( null, values.concat( [ 1 ] ) ), 3 );
+			var n = points.length;
+			var slot = w / Math.max( n, 1 );
+			var bw = Math.max( 6, Math.min( 48, slot * 0.6 ) );
+			var yAt = function ( v ) {
+				return pad.top + h - ( ( v - scale.min ) / ( scale.max - scale.min || 1 ) ) * h;
+			};
+			var svg = el( 'svg', { width: width, height: height, viewBox: '0 0 ' + width + ' ' + height, role: 'img', 'aria-label': opts.label || '', class: 'mme-chart-svg' }, container );
+			scale.ticks.forEach( function ( t ) {
+				var y = yAt( t );
+				el( 'line', { x1: pad.left, x2: pad.left + w, y1: y, y2: y, class: 'mme-chart-grid' }, svg );
+				var label = el( 'text', { x: pad.left - 6, y: y + 4, 'text-anchor': 'end', class: 'mme-chart-axis' }, svg );
+				label.textContent = fmt( t, opts.decimals );
+			} );
+			var tip = document.createElement( 'div' );
+			tip.className = 'mme-chart-tip';
+			tip.hidden = true;
+			container.appendChild( tip );
+			var labelEvery = Math.max( 1, Math.ceil( 44 / slot ) );
+			points.forEach( function ( p, i ) {
+				var cx = pad.left + slot * i + slot / 2;
+				var v = p.y || 0;
+				var y = yAt( v );
+				var bh = Math.max( 0, pad.top + h - y );
+				var r = Math.min( 4, bw / 2, bh );
+				// Rounded top, square base.
+				var x0 = cx - bw / 2;
+				var d = 'M' + x0 + ' ' + ( pad.top + h ) + 'V' + ( y + r ) + 'Q' + x0 + ' ' + y + ' ' + ( x0 + r ) + ' ' + y +
+					'H' + ( x0 + bw - r ) + 'Q' + ( x0 + bw ) + ' ' + y + ' ' + ( x0 + bw ) + ' ' + ( y + r ) + 'V' + ( pad.top + h ) + 'Z';
+				el( 'path', { d: d, class: 'mme-chart-bar' + ( p.highlight ? ' is-current' : '' ) }, svg );
+				if ( i % labelEvery === 0 || i === n - 1 ) {
+					var t = el( 'text', { x: cx, y: height - 8, 'text-anchor': 'middle', class: 'mme-chart-axis' + ( p.highlight ? ' is-current' : '' ) }, svg );
+					t.textContent = p.x;
+				}
+				var hit = el( 'rect', { x: cx - slot / 2, y: pad.top, width: slot, height: h, fill: 'transparent' }, svg );
+				function show() {
+					tip.innerHTML = '';
+					var a = document.createElement( 'div' );
+					a.className = 'mme-chart-tip-date';
+					a.textContent = p.note || p.x;
+					var b = document.createElement( 'div' );
+					b.textContent = ( opts.label ? opts.label + ': ' : '' ) + fmt( p.y, opts.decimals );
+					tip.appendChild( a );
+					tip.appendChild( b );
+					tip.hidden = false;
+					var left = cx + bw / 2 + 8;
+					if ( left + tip.offsetWidth > width ) {
+						left = cx - bw / 2 - tip.offsetWidth - 8;
+					}
+					tip.style.left = Math.max( 0, left ) + 'px';
+					tip.style.top = pad.top + 'px';
+				}
+				hit.addEventListener( 'mouseenter', show );
+				hit.addEventListener( 'touchstart', show, { passive: true } );
+				hit.addEventListener( 'mouseleave', function () {
+					tip.hidden = true;
+				} );
+			} );
+		}
+
+		render();
+		var timer;
+		global.addEventListener( 'resize', function () {
+			clearTimeout( timer );
+			timer = setTimeout( render, 120 );
+		} );
+	}
+
+	global.MMESeoCharts = { line: line, bars: bars, format: fmt };
 } )( window );

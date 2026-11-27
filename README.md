@@ -4,7 +4,7 @@ WordPress plugin that shows MME's **monthly SEO report** inside wp-admin: result
 
 The plugin **does not fetch data**. Each month MME pulls the numbers from mmeseo (seo.mme.vn), writes one report JSON per calendar month, and pushes it into the site with WP-CLI over SSH. The plugin validates the JSON, stores it as a **draft**, and clients only see it once it is **published**. It makes no outbound requests and stores no third-party tokens. It runs alongside Rank Math (free) and Polylang.
 
-Spec: `docs/MME-SEO-PLUGIN-SPEC.md` (in the apt project). This repo is **phase 1 (MVP)**: dashboard (F1), freshness bar (F7), WP-CLI import/publish, settings. Phases 2–3 (per-post panel, change log, site checks, suggestions, REST) are not built yet.
+Spec: `docs/MME-SEO-PLUGIN-SPEC.md` (Bản 3, in the apt project). Built so far: dashboard v2 (F1, three tiers), freshness bar (F7), monthly history, client to-do, wp-admin Dashboard widget, print/PDF, WP-CLI import/publish, settings. Not built yet: per-post panel (F2), change log (F4), site checks (F5), suggestions (F6), REST and JSON upload. The plugin replaces the theme's own SEO board (`inc/class-seo-dashboard.php`, `seo-report.html`, `data/seo-data.json`) – see spec §12.
 
 Requirements: PHP ≥ 7.4, WordPress ≥ 6.2, WP-CLI on the server.
 
@@ -21,7 +21,7 @@ Then upload the zip in **Plugins → Add New → Upload**, or over SSH:
 ```bash
 WP=/var/www/example.com/htdocs
 U=$(stat -c %U $WP/wp-load.php)       # run wp as the owner of the files
-sudo -H -u $U -- wp --path=$WP plugin install /tmp/mme-seo-connector-0.2.1.zip --activate
+sudo -H -u $U -- wp --path=$WP plugin install /tmp/mme-seo-connector-0.3.0.zip --activate
 sudo -H -u $U -- wp --path=$WP mme-seo grant <mme-user>   # MME's own account only
 ```
 
@@ -59,6 +59,33 @@ Uninstalling (delete in wp-admin) removes the table, the options and the capabil
 
 (`wp` above is short for `sudo -H -u $U -- wp --path=$WP`.)
 
+## Dashboard (F1)
+
+**SEO menu → Báo cáo tháng**. Pick the month at the top right; **In / Lưu PDF** prints the current tab (print stylesheet hides wp-admin, buttons and filters). Two tabs:
+
+- **Báo cáo tháng**, three tiers. Every block shows its source and date range; anything not measured shows **"Chưa đo"**, never an estimate.
+  1. **Số liệu Google xác nhận** (Google Search Console, exact calendar month): KPI tiles vs last month, daily charts, **monthly history** across published periods, top queries (group filter when `group` is set), top pages, pages gaining/losing clicks, countries, devices. Each block has an **Đối chiếu trên Google Search Console** button (see below), each query/page/country row a small ↗ link with that filter.
+  2. **Chỉ số MMe bổ sung (Google không có)** from `mme`: target keywords (volume, difficulty, intent, tracked rank vs previous, ranking URL, group filter), backlinks, technical health, SERP competitors (optional), pillar pages with **Sửa trang ✎**, satellite roadmap with **Viết tiếp / Sửa / Tạo bài mới**. Pillar/roadmap URLs are resolved to posts on this site when viewed (production host mapped onto the current site, Polylang language homes included), so the status shown ("Đã xuất bản", "Bản nháp", "Không tìm thấy trên site") is the real one.
+  3. **Công việc**: work log, plan, **client to-do** (client administrators tick items done; stored on the site per period in option `mme_seo_todo_YYYY_MM`, kept when a draft is re-imported), specialist note.
+- **Chi tiết**: full daily table, monthly history table (with a GSC link per month), every query and page in the report, and a live **content audit** of posts/pages/products (words, Rank Math description and focus keyword, featured image, edit link) computed when viewed.
+
+The wp-admin **Dashboard widget** shows the latest published period: status line, clicks and impressions vs last month, number of work items, open client to-dos, and a button to the report.
+
+### "Đối chiếu trên Google Search Console" links
+
+Built in one place, [`includes/class-gsc-link.php`](includes/class-gsc-link.php), from `gsc_property` + the period's date range:
+
+```
+https://search.google.com/search-console/performance/search-analytics
+  ?resource_id=sc-domain%3Aaptrubber.com
+  &start_date=20261001&end_date=20261031      # custom range, YYYYMMDD, inclusive
+  &breakdown=query|page|country|device        # which table tab opens
+  &query=*<text>   &page=*<url>               # "contains" filters
+  &country=vnm     &device=MOBILE
+```
+
+The range is `period_start`–`period_end`, but never past `data_through`, so a partial month (e.g. 01–24/11) opens GSC on exactly the days in the report. These are Search Console web-UI parameters, not a documented API; if Google changes them, fix `MME_SEO_GSC_Link::url()`. Opening them needs a Google account with access to the property – the settings page suggests asking MME for restricted ("người dùng hạn chế") access.
+
 ### Status bar (F7)
 
 Calculated from the **latest published** period:
@@ -88,11 +115,20 @@ Use `--user=<mme-user>` to record who imported/published.
 
 ## Report JSON (`mme-seo/report-period@1`)
 
-Required: `schema`, `period` (YYYY-MM), `data_through` (a date inside the period), `totals` (`clicks`, `impressions`, optional `ctr` 0–1, `position`). Optional: `next_update_eta`, `prepared_by`, `note` (minimal HTML, filtered with `wp_kses_post`), `prev_totals`, `daily`, `top_pages` (with `change_clicks` for the gainers/losers list), `top_queries`, `keywords` (`start`/`end` position, `null` = not ranked), `by_url`, `work_log` (`type`: `technical`, `onpage`, `content`, `redirect`, `link`, `report`), `plan` (`priority` 1–5), `suggestions`.
+**Versioning decision:** the schema stays `mme-seo/report-period@1` and was extended **additively** in 0.3.0 – every new field is optional, so files written for 0.1/0.2 still import unchanged. A breaking change would get `@2` with `@1` still accepted.
 
-Unknown fields are rejected, so typos are caught at import. Besides the schema, the plugin checks that every `daily` date is inside the period and not after `data_through`, and that `next_update_eta` is after `data_through`.
+Required: `schema`, `period` (YYYY-MM), `data_through` (a date inside the period), `totals` (`clicks`, `impressions`, optional `ctr` 0–1, `position`).
 
-`examples/report-2026-11.json` uses aptrubber.com's real Search Console numbers for 1–26 November 2026 (totals, daily, top pages and queries) and October 2026 for `prev_totals`. Its `keywords` positions are approximated from page averages and only illustrate the format; the real November report is written in early December with data through 30/11.
+Optional, tier 1 (GSC): `period_start`, `period_end` (date range; default 1st of month → `data_through`), `gsc_property` (`sc-domain:…` or URL prefix), `prev_totals`, `daily`, `top_pages` (`change_clicks` drives the gainers/losers list), `top_queries` (optional `group`), `countries` (GSC alpha-3 code), `devices`, `by_url`.
+
+Optional, tier 2 (`mme` object; each block has `source` and `measured_at`, `null` = not measured → "Chưa đo"):
+`keywords` {rows: keyword, group, market, volume, difficulty, intent, rank, prev_rank, url}, `competitors` {rows: domain, keywords_shared, avg_position, note}, `backlinks` {backlinks, referring_domains, spam_score, new_domains, lost_domains, top_domains}, `technical` {score, issues: title, severity, count, status, url}, `pillars` [title, url, status live|needs_work|planned, role, keywords, note], `roadmap` [title, pillar, lang, keyword, status planned|writing|published, url, slug].
+
+Optional, tier 3: `work_log` (`type`: `technical`, `onpage`, `content`, `redirect`, `link`, `report`), `plan` (`priority` 1–5), `client_todo` [id, title, detail, due, done], `note` (minimal HTML, `wp_kses_post`), `prepared_by`, `next_update_eta`, `suggestions`. The legacy v1 `keywords` list (`start`/`end`) is still shown in tier 2 when `mme.keywords` is absent.
+
+Unknown fields are rejected, so typos are caught at import. Besides the schema, the plugin checks: `daily` dates inside the period, not before `period_start` and not after `data_through`; `period_start`/`period_end` inside the month and in order; unique `client_todo` ids; `next_update_eta` after `data_through`. GSC queries may be up to 2048 characters (real data contains bot-generated queries); the dashboard shortens them on screen.
+
+`examples/report-2026-11.json` uses aptrubber.com's real Search Console data for 1–26/11/2026 (totals, daily, pages, queries, countries, devices; October as `prev_totals`), the 12 keywords saved in mmeseo (most metrics never measured, so `null`), DataForSEO backlink figures from 27/11, and the issues from the 26/11 audit. The real monthly files live in the apt project (`seo/reports/`).
 
 ## Settings
 
@@ -113,7 +149,8 @@ Upgrading from 0.1.0 converts `mme_seo_service_state` (`paused` → `inactive`) 
 
 ## Development
 
-- Charts: `assets/js/mme-seo-charts.js`, a small bundled SVG line chart (no CDN, no build step).
+- Charts: `assets/js/mme-seo-charts.js`, a small bundled SVG line/bar chart (no CDN, no build step).
+- Rendering: `includes/class-report-view.php` (tiers and detail tab), `class-dashboard.php` (menu, status bar, widget), `class-site-content.php` (URL → post, content audit), `class-client-todo.php`, `class-gsc-link.php`.
 - UI strings are Vietnamese source strings in the `mme-seo-connector` text domain.
 - Lint: `for f in $(git ls-files '*.php'); do php -l "$f"; done`.
 - Release: bump `Version` in `mme-seo-connector.php` and `MME_SEO_VERSION`, commit, then run `bin/build-zip.sh`.

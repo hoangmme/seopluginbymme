@@ -69,6 +69,25 @@ class MME_SEO_Periods {
 			$errors[] = '$.next_update_eta: phải sau data_through';
 		}
 
+		foreach ( array( 'period_start', 'period_end' ) as $key ) {
+			if ( isset( $data->$key ) && 0 !== strpos( $data->$key, $period . '-' ) ) {
+				$errors[] = "\$.{$key}: {$data->$key} không nằm trong kỳ {$period}";
+			}
+		}
+		if ( isset( $data->period_start, $data->period_end ) && $data->period_start > $data->period_end ) {
+			$errors[] = '$.period_start: phải trước hoặc bằng period_end';
+		}
+
+		if ( ! empty( $data->client_todo ) ) {
+			$ids = array();
+			foreach ( $data->client_todo as $i => $todo ) {
+				if ( isset( $ids[ $todo->id ] ) ) {
+					$errors[] = "\$.client_todo[{$i}].id: trùng id \"{$todo->id}\"";
+				}
+				$ids[ $todo->id ] = true;
+			}
+		}
+
 		if ( ! empty( $data->daily ) ) {
 			$seen = array();
 			foreach ( $data->daily as $i => $day ) {
@@ -76,6 +95,8 @@ class MME_SEO_Periods {
 					$errors[] = "\$.daily[{$i}].date: {$day->date} không nằm trong kỳ {$period}";
 				} elseif ( $day->date > $data->data_through ) {
 					$errors[] = "\$.daily[{$i}].date: {$day->date} sau data_through";
+				} elseif ( isset( $data->period_start ) && $day->date < $data->period_start ) {
+					$errors[] = "\$.daily[{$i}].date: {$day->date} trước period_start";
 				}
 				if ( isset( $seen[ $day->date ] ) ) {
 					$errors[] = "\$.daily[{$i}].date: trùng ngày {$day->date}";
@@ -185,6 +206,61 @@ class MME_SEO_Periods {
 	public static function latest_published() {
 		$list = self::all( false );
 		return $list ? self::get( $list[0]['period'] ) : null;
+	}
+
+	/**
+	 * GSC date range of a period: [start, end] as YYYY-MM-DD.
+	 * Defaults: start = YYYY-MM-01, end = data_through. The end never goes past
+	 * data_through, so a GSC link for a partial month shows the same days as the report.
+	 *
+	 * @param array $row Period row with 'report'.
+	 * @return string[]
+	 */
+	public static function date_range( array $row ) {
+		$r     = isset( $row['report'] ) ? $row['report'] : array();
+		$start = ! empty( $r['period_start'] ) ? $r['period_start'] : $row['period'] . '-01';
+		$end   = ! empty( $r['period_end'] ) ? $r['period_end'] : $row['data_through'];
+		if ( $end > $row['data_through'] ) {
+			$end = $row['data_through'];
+		}
+		return array( $start, $end );
+	}
+
+	/**
+	 * Monthly totals of published periods, oldest first (for the history chart).
+	 * When $extra is a draft row the current user may see, it is included too.
+	 *
+	 * @param array|null $extra Period row to include (e.g. the draft being previewed).
+	 * @return array[] { period, status, clicks, impressions, ctr, position, start, end }
+	 */
+	public static function history( $extra = null ) {
+		$rows = array();
+		foreach ( array_reverse( self::all( false ) ) as $meta ) {
+			$rows[ $meta['period'] ] = self::get( $meta['period'] );
+		}
+		if ( $extra && ! isset( $rows[ $extra['period'] ] ) ) {
+			$rows[ $extra['period'] ] = $extra;
+			ksort( $rows );
+		}
+		$out = array();
+		foreach ( $rows as $row ) {
+			if ( ! $row || empty( $row['report']['totals'] ) ) {
+				continue;
+			}
+			$t                = $row['report']['totals'];
+			list( $s, $e )    = self::date_range( $row );
+			$out[]            = array(
+				'period'      => $row['period'],
+				'status'      => $row['status'],
+				'clicks'      => (int) $t['clicks'],
+				'impressions' => (int) $t['impressions'],
+				'ctr'         => isset( $t['ctr'] ) ? (float) $t['ctr'] : ( $t['impressions'] > 0 ? $t['clicks'] / $t['impressions'] : null ),
+				'position'    => isset( $t['position'] ) ? (float) $t['position'] : null,
+				'start'       => $s,
+				'end'         => $e,
+			);
+		}
+		return $out;
 	}
 
 	/**

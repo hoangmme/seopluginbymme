@@ -259,6 +259,17 @@ class MME_SEO_Settings {
 							<?php endif; ?>
 						</td>
 					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Tự kiểm chứng số liệu', 'mme-seo-connector' ); ?></th>
+						<td>
+							<p class="description">
+								<?php
+								/* translators: %s: agency name. */
+								echo esc_html( sprintf( __( 'Số liệu tầng "Số liệu Google xác nhận" lấy nguyên từ Google Search Console. Nhờ %s cấp quyền xem Search Console (người dùng hạn chế) cho người phụ trách để bấm "Đối chiếu trên Google Search Console" và xem đúng khoảng ngày của kỳ.', 'mme-seo-connector' ), self::agency_name() ) );
+								?>
+							</p>
+						</td>
+					</tr>
 				</table>
 				<?php submit_button(); ?>
 			</form>

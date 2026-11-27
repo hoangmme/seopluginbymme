@@ -4,6 +4,9 @@
   "data_through": "2026-11-26",
   "next_update_eta": "2027-01-05",
   "prepared_by": "MME SEO",
+  "period_start": "2026-11-01",
+  "period_end": "2026-11-26",
+  "gsc_property": "sc-domain:aptrubber.com",
   "note": "<p>Tháng 11 site chuyển từ TranslatePress sang <strong>Polylang</strong> và go-live theme mới (20/11). Lượt hiển thị giảm so với tháng 10 chủ yếu do khoảng 6 ngày site bị đặt <em>noindex</em> sau go-live và các URL tiếng Việt cũ đổi địa chỉ; lỗi noindex đã được sửa ngày 26/11.</p><p>Ưu tiên tháng 12: khôi phục toàn bộ redirect, sửa canonical trang chủ VI/ZH và viết lại title các trang sản phẩm. Số liệu trong file mẫu này tính đến 26/11; bản chính thức sẽ được cập nhật đến 30/11 khi xuất báo cáo đầu tháng 12.</p>",
   "totals": {
     "clicks": 104,
@@ -289,86 +292,40 @@
       "clicks": 10,
       "impressions": 23,
       "ctr": 0.435,
-      "position": 1
+      "position": 1,
+      "group": "brand"
     },
     {
       "query": "svr 3l",
       "clicks": 1,
       "impressions": 12,
       "ctr": 0.083,
-      "position": 7.6
+      "position": 7.6,
+      "group": "svr"
     },
     {
       "query": "6100916855",
       "clicks": 0,
       "impressions": 17,
       "ctr": 0,
-      "position": 5.3
+      "position": 5.3,
+      "group": "khác"
     },
     {
       "query": "advanced quality control for rubber labs",
       "clicks": 0,
       "impressions": 9,
       "ctr": 0,
-      "position": 20.6
+      "position": 20.6,
+      "group": "khác"
     },
     {
       "query": "apt vietnam",
       "clicks": 0,
       "impressions": 1,
       "ctr": 0,
-      "position": 8
-    }
-  ],
-  "keywords": [
-    {
-      "keyword": "apt rubber",
-      "lang": "en",
-      "start": 1,
-      "end": 1,
-      "url": "https://aptrubber.com/"
-    },
-    {
-      "keyword": "svr 3l",
-      "lang": "en",
-      "start": 5,
-      "end": 7.6,
-      "url": "https://aptrubber.com/product/svr-3l/"
-    },
-    {
-      "keyword": "svr 10",
-      "lang": "en",
-      "start": 6.5,
-      "end": 7.6,
-      "url": "https://aptrubber.com/product/svr-10/"
-    },
-    {
-      "keyword": "standard vietnamese rubber",
-      "lang": "en",
-      "start": 5.3,
-      "end": 7.7,
-      "url": "https://aptrubber.com/standard-vietnamese-rubber-svr/"
-    },
-    {
-      "keyword": "eudr rubber",
-      "lang": "en",
-      "start": 8.8,
-      "end": null,
-      "url": "https://aptrubber.com/eudr-compliant-natural-rubber/"
-    },
-    {
-      "keyword": "cao su tự nhiên chứng nhận fsc",
-      "lang": "vi",
-      "start": 2.9,
-      "end": 3.4,
-      "url": "https://aptrubber.com/vi/cao-su-tu-nhien-chung-nhan-fsc/"
-    },
-    {
-      "keyword": "eudr svr 3l",
-      "lang": "en",
-      "start": null,
-      "end": 5.9,
-      "url": "https://aptrubber.com/insights/eudr-svr-3l-traceability-premium-natural-rubber/"
+      "position": 8,
+      "group": "brand"
     }
   ],
   "by_url": {
@@ -399,6 +356,471 @@
       ]
     }
   },
+  "countries": [
+    {
+      "country": "vnm",
+      "clicks": 49,
+      "impressions": 1313,
+      "ctr": 0.037,
+      "position": 5.5
+    },
+    {
+      "country": "twn",
+      "clicks": 7,
+      "impressions": 25,
+      "ctr": 0.28,
+      "position": 16.1
+    },
+    {
+      "country": "chn",
+      "clicks": 6,
+      "impressions": 12,
+      "ctr": 0.5,
+      "position": 13.9
+    },
+    {
+      "country": "ind",
+      "clicks": 6,
+      "impressions": 126,
+      "ctr": 0.048,
+      "position": 15.2
+    },
+    {
+      "country": "cmr",
+      "clicks": 5,
+      "impressions": 15,
+      "ctr": 0.333,
+      "position": 3.3
+    },
+    {
+      "country": "usa",
+      "clicks": 4,
+      "impressions": 371,
+      "ctr": 0.011,
+      "position": 16.9
+    },
+    {
+      "country": "hkg",
+      "clicks": 3,
+      "impressions": 15,
+      "ctr": 0.2,
+      "position": 3.8
+    },
+    {
+      "country": "kor",
+      "clicks": 3,
+      "impressions": 34,
+      "ctr": 0.088,
+      "position": 6.4
+    },
+    {
+      "country": "can",
+      "clicks": 2,
+      "impressions": 19,
+      "ctr": 0.105,
+      "position": 12.7
+    },
+    {
+      "country": "civ",
+      "clicks": 2,
+      "impressions": 10,
+      "ctr": 0.2,
+      "position": 3.1
+    }
+  ],
+  "devices": [
+    {
+      "device": "DESKTOP",
+      "clicks": 84,
+      "impressions": 1972,
+      "ctr": 0.043,
+      "position": 10.6
+    },
+    {
+      "device": "MOBILE",
+      "clicks": 20,
+      "impressions": 827,
+      "ctr": 0.024,
+      "position": 7.3
+    },
+    {
+      "device": "TABLET",
+      "clicks": 0,
+      "impressions": 5,
+      "ctr": 0,
+      "position": 5.4
+    }
+  ],
+  "mme": {
+    "keywords": {
+      "source": "MMe SEO (DataForSEO) – 12 từ khoá đã lưu",
+      "measured_at": "2026-11-14",
+      "rows": [
+        {
+          "keyword": "buy svr cv60 direct from factory",
+          "group": "Mục tiêu",
+          "market": "US/en",
+          "volume": null,
+          "difficulty": null,
+          "intent": null,
+          "rank": null,
+          "prev_rank": null,
+          "url": null
+        },
+        {
+          "keyword": "eudr compliant natural rubber",
+          "group": "Mục tiêu",
+          "market": "US/en",
+          "volume": null,
+          "difficulty": null,
+          "intent": null,
+          "rank": null,
+          "prev_rank": null,
+          "url": null
+        },
+        {
+          "keyword": "svr 10 rubber supplier vietnam",
+          "group": "Mục tiêu",
+          "market": "US/en",
+          "volume": null,
+          "difficulty": null,
+          "intent": null,
+          "rank": null,
+          "prev_rank": null,
+          "url": null
+        },
+        {
+          "keyword": "svr 3l rubber manufacturer",
+          "group": "Mục tiêu",
+          "market": "US/en",
+          "volume": null,
+          "difficulty": null,
+          "intent": null,
+          "rank": null,
+          "prev_rank": null,
+          "url": null
+        },
+        {
+          "keyword": "fsc certified rubber factory",
+          "group": "Mục tiêu",
+          "market": "US/en",
+          "volume": null,
+          "difficulty": null,
+          "intent": null,
+          "rank": null,
+          "prev_rank": null,
+          "url": null
+        },
+        {
+          "keyword": "vietnam natural rubber export",
+          "group": "Mục tiêu",
+          "market": "US/en",
+          "volume": null,
+          "difficulty": null,
+          "intent": null,
+          "rank": null,
+          "prev_rank": null,
+          "url": null
+        },
+        {
+          "keyword": "rubber supplier asia",
+          "group": "Mở rộng",
+          "market": "US/en",
+          "volume": null,
+          "difficulty": null,
+          "intent": null,
+          "rank": null,
+          "prev_rank": null,
+          "url": null
+        },
+        {
+          "keyword": "natural vs synthetic rubber",
+          "group": "Mở rộng",
+          "market": "US/en",
+          "volume": 390,
+          "difficulty": 5,
+          "intent": "informational",
+          "rank": null,
+          "prev_rank": null,
+          "url": null
+        },
+        {
+          "keyword": "eudr rubber compliance",
+          "group": "Mở rộng",
+          "market": "US/en",
+          "volume": null,
+          "difficulty": null,
+          "intent": null,
+          "rank": null,
+          "prev_rank": null,
+          "url": null
+        },
+        {
+          "keyword": "vietnam rubber factory",
+          "group": "Mở rộng",
+          "market": "US/en",
+          "volume": null,
+          "difficulty": null,
+          "intent": null,
+          "rank": null,
+          "prev_rank": null,
+          "url": null
+        },
+        {
+          "keyword": "natural rubber supplier vietnam",
+          "group": "Mở rộng",
+          "market": "US/en",
+          "volume": null,
+          "difficulty": null,
+          "intent": null,
+          "rank": null,
+          "prev_rank": null,
+          "url": null
+        },
+        {
+          "keyword": "svr rubber grades",
+          "group": "Mở rộng",
+          "market": "US/en",
+          "volume": null,
+          "difficulty": null,
+          "intent": null,
+          "rank": null,
+          "prev_rank": null,
+          "url": null
+        }
+      ]
+    },
+    "backlinks": {
+      "source": "DataForSEO Backlinks",
+      "measured_at": "2026-11-27",
+      "backlinks": 253,
+      "referring_domains": 88,
+      "spam_score": 19,
+      "new_domains": 22,
+      "lost_domains": 2,
+      "top_domains": [
+        {
+          "domain": "yellowpages.com.vn",
+          "backlinks": 79
+        }
+      ]
+    },
+    "technical": {
+      "source": "MMe SEO audit (crawl 99 URL sitemap)",
+      "measured_at": "2026-11-26",
+      "score": null,
+      "issues": [
+        {
+          "title": "Toàn site bị noindex sau go-live (cài đặt Reading + FastCGI cache)",
+          "severity": "critical",
+          "status": "fixed"
+        },
+        {
+          "title": "Bảng redirect Rank Math bị mất khi go-live – URL cũ có backlink đang 404",
+          "severity": "critical",
+          "count": 55,
+          "status": "in_progress"
+        },
+        {
+          "title": "URL VI kiểu cũ (slug EN) chuyển hướng về bản EN thay vì bản VI",
+          "severity": "high",
+          "count": 21,
+          "status": "in_progress"
+        },
+        {
+          "title": "Canonical của /vi/ và /zh/ trỏ về /",
+          "severity": "high",
+          "count": 2,
+          "status": "open"
+        },
+        {
+          "title": "Trang tiếng Trung chưa dịch (H1, nội dung, title tiếng Anh)",
+          "severity": "high",
+          "count": 24,
+          "status": "open"
+        },
+        {
+          "title": "Trang chủ không có H1",
+          "severity": "medium",
+          "count": 3,
+          "status": "open"
+        },
+        {
+          "title": "Trang rác trong sitemap (/test/, /14834-2/, /job-posting/…)",
+          "severity": "medium",
+          "count": 6,
+          "status": "open"
+        },
+        {
+          "title": "Title chung chung hoặc trùng lặp",
+          "severity": "medium",
+          "count": 25,
+          "status": "open"
+        },
+        {
+          "title": "Title sản phẩm EN có cụm spam \"GET QUOTE NOW!\"",
+          "severity": "medium",
+          "count": 3,
+          "status": "open"
+        },
+        {
+          "title": "Thiếu meta description",
+          "severity": "low",
+          "count": 4,
+          "status": "open"
+        },
+        {
+          "title": "Schema Product có AggregateRating tự đánh giá",
+          "severity": "low",
+          "count": 30,
+          "status": "open"
+        },
+        {
+          "title": "Title dài hơn 65 ký tự",
+          "severity": "low",
+          "count": 10,
+          "status": "open"
+        },
+        {
+          "title": "robots.txt chưa có dòng Sitemap:",
+          "severity": "low",
+          "status": "open"
+        }
+      ]
+    },
+    "pillars": [
+      {
+        "title": "Standard Vietnamese Rubber (SVR)",
+        "url": "https://aptrubber.com/standard-vietnamese-rubber-svr/",
+        "status": "live",
+        "role": "Sản phẩm & quy cách",
+        "keywords": [
+          "standard vietnamese rubber",
+          "svr 10",
+          "svr 20",
+          "svr 3l"
+        ]
+      },
+      {
+        "title": "Sustainability & Traceability",
+        "url": "https://aptrubber.com/sustainability/",
+        "status": "live",
+        "role": "EUDR & FSC",
+        "keywords": [
+          "eudr compliant natural rubber",
+          "fsc certified rubber"
+        ]
+      },
+      {
+        "title": "Manufacturing Facilities",
+        "url": "https://aptrubber.com/manufacturing-facilities/",
+        "status": "live",
+        "role": "Nhà máy & phòng lab",
+        "keywords": [
+          "rubber factory vietnam",
+          "tcvn 3769"
+        ]
+      },
+      {
+        "title": "Natural Rubber Market Price Updates",
+        "url": "https://aptrubber.com/natural-rubber-market-price-updates/",
+        "status": "live",
+        "role": "Giá & thị trường",
+        "keywords": [
+          "natural rubber price",
+          "rubber price today"
+        ]
+      },
+      {
+        "title": "Trang chủ",
+        "url": "https://aptrubber.com/",
+        "status": "needs_work",
+        "role": "Chuyển đổi",
+        "keywords": [
+          "natural rubber manufacturer",
+          "vietnam rubber supplier"
+        ],
+        "note": "Thiếu H1 (audit 26/11)."
+      }
+    ],
+    "roadmap": [
+      {
+        "title": "EUDR & SVR 3L: Traceability for Premium Natural Rubber",
+        "pillar": "EUDR & FSC",
+        "lang": "en",
+        "keyword": "eudr svr 3l",
+        "status": "published",
+        "url": "https://aptrubber.com/insights/eudr-svr-3l-traceability-premium-natural-rubber/"
+      },
+      {
+        "title": "What is Mooney Viscosity in Natural Rubber?",
+        "pillar": "Sản phẩm & quy cách",
+        "lang": "en",
+        "keyword": "mooney viscosity",
+        "status": "planned",
+        "url": null
+      },
+      {
+        "title": "SVR 10 vs SVR 20: Technical Comparison for Tyre Manufacturing",
+        "pillar": "Sản phẩm & quy cách",
+        "lang": "en",
+        "keyword": "svr 10 vs svr 20",
+        "status": "planned",
+        "url": null
+      },
+      {
+        "title": "EUDR Compliance Checklist for European Rubber Importers",
+        "pillar": "EUDR & FSC",
+        "lang": "en",
+        "keyword": "eudr rubber compliance",
+        "status": "planned",
+        "url": null
+      },
+      {
+        "title": "FSC CoC Certification in Natural Rubber Supply Chain",
+        "pillar": "EUDR & FSC",
+        "lang": "en",
+        "keyword": "fsc certified natural rubber",
+        "status": "planned",
+        "url": null
+      },
+      {
+        "title": "SVR vs STR vs SIR: Understanding Southeast Asian Rubber Grades",
+        "pillar": "Sản phẩm & quy cách",
+        "lang": "en",
+        "keyword": "standard vietnamese rubber",
+        "status": "planned",
+        "url": null
+      },
+      {
+        "title": "Giá mủ cao su hôm nay tại Kon Tum và Bình Phước",
+        "pillar": "Giá & thị trường",
+        "lang": "vi",
+        "keyword": "giá mủ cao su hôm nay",
+        "status": "planned",
+        "url": null
+      }
+    ]
+  },
+  "client_todo": [
+    {
+      "id": "gsc-access",
+      "title": "Cấp quyền xem Google Search Console (người dùng hạn chế) cho người phụ trách bên APT",
+      "detail": "Để tự đối chiếu số liệu tầng \"Số liệu Google xác nhận\".",
+      "done": false
+    },
+    {
+      "id": "zh-decision",
+      "title": "Quyết định: dịch thật các trang tiếng Trung đang có hiển thị, hay tạm noindex",
+      "detail": "24 trang ZH còn nội dung tiếng Anh (audit 26/11).",
+      "done": false
+    },
+    {
+      "id": "redirect-review",
+      "title": "Xác nhận danh sách URL cũ cần giữ trong file redirect 93 dòng",
+      "done": false
+    }
+  ],
   "work_log": [
     {
       "date": "2026-11-14",

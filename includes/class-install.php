@@ -175,6 +175,11 @@ class MME_SEO_Install {
 		foreach ( self::option_names() as $option ) {
 			delete_option( $option );
 		}
+		// Client to-do ticks: mme_seo_todo_YYYY_MM.
+		$todo_options = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'mme_seo_todo_' ) . '%' ) );
+		foreach ( $todo_options as $option ) {
+			delete_option( $option );
+		}
 
 		$caps = array( self::CAP_MANAGE, self::CAP_VIEW, self::CAP_APPLY );
 
