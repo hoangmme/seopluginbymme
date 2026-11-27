@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hoangmme/seopluginbymme/schema/report-period.v1.json",
+  "title": "MME SEO report period, version 1",
+  "description": "One calendar month of SEO results and work, prepared by MME and pushed into WordPress. Contract between MME and the MME SEO Connector plugin.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "period", "data_through", "totals"],
+  "properties": {
+    "schema": { "const": "mme-seo/report-period@1" },
+    "period": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+      "description": "Calendar month, YYYY-MM."
+    },
+    "data_through": {
+      "type": "string",
+      "format": "date",
+      "description": "Last day of Search Console data in this period (YYYY-MM-DD). Must fall inside the period month."
+    },
+    "next_update_eta": {
+      "type": ["string", "null"],
+      "format": "date",
+      "description": "When the next period is expected. After this date without a new period the status bar turns to 'waiting'."
+    },
+    "prepared_by": { "type": "string", "maxLength": 200 },
+    "note": {
+      "type": "string",
+      "maxLength": 20000,
+      "description": "Specialist note. Minimal HTML allowed (filtered by wp_kses_post)."
+    },
+    "totals": { "$ref": "#/$defs/totals" },
+    "prev_totals": {
+      "oneOf": [ { "$ref": "#/$defs/totals" }, { "type": "null" } ]
+    },
+    "daily": {
+      "type": "array",
+      "maxItems": 31,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["date", "clicks", "impressions"],
+        "properties": {
+          "date": { "type": "string", "format": "date" },
+          "clicks": { "$ref": "#/$defs/count" },
+          "impressions": { "$ref": "#/$defs/count" },
+          "ctr": { "$ref": "#/$defs/ratio" },
+          "position": { "$ref": "#/$defs/position" }
+        }
+      }
+    },
+    "top_pages": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["url", "clicks", "impressions"],
+        "properties": {
+          "url": { "$ref": "#/$defs/url" },
+          "clicks": { "$ref": "#/$defs/count" },
+          "impressions": { "$ref": "#/$defs/count" },
+          "ctr": { "$ref": "#/$defs/ratio" },
+          "position": { "$ref": "#/$defs/position" },
+          "change_clicks": { "type": "integer" },
+          "change_impressions": { "type": "integer" }
+        }
+      }
+    },
+    "top_queries": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["query", "clicks", "impressions"],
+        "properties": {
+          "query": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "clicks": { "$ref": "#/$defs/count" },
+          "impressions": { "$ref": "#/$defs/count" },
+          "ctr": { "$ref": "#/$defs/ratio" },
+          "position": { "$ref": "#/$defs/position" }
+        }
+      }
+    },
+    "keywords": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["keyword"],
+        "properties": {
+          "keyword": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "lang": { "$ref": "#/$defs/lang" },
+          "start": { "oneOf": [ { "$ref": "#/$defs/position" }, { "type": "null" } ], "description": "Position at start of month; null = not ranked." },
+          "end": { "oneOf": [ { "$ref": "#/$defs/position" }, { "type": "null" } ], "description": "Position at end of month; null = not ranked." },
+          "url": { "oneOf": [ { "$ref": "#/$defs/url" }, { "type": "null" } ] }
+        }
+      }
+    },
+    "by_url": {
+      "type": "object",
+      "description": "Per-URL data, used by the post panel (phase 2). Keys are absolute URLs.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "targets": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "queries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["query"],
+              "properties": {
+                "query": { "type": "string", "minLength": 1 },
+                "clicks": { "$ref": "#/$defs/count" },
+                "impressions": { "$ref": "#/$defs/count" },
+                "ctr": { "$ref": "#/$defs/ratio" },
+                "position": { "$ref": "#/$defs/position" }
+              }
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["period", "keyword"],
+              "properties": {
+                "period": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$" },
+                "keyword": { "type": "string", "minLength": 1 },
+                "position": { "oneOf": [ { "$ref": "#/$defs/position" }, { "type": "null" } ] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "work_log": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["date", "type", "title"],
+        "properties": {
+          "date": { "type": "string", "format": "date" },
+          "type": { "enum": ["technical", "onpage", "content", "redirect", "link", "report"] },
+          "title": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "detail": { "type": "string", "maxLength": 5000 },
+          "url": { "oneOf": [ { "$ref": "#/$defs/url" }, { "type": "null" } ] }
+        }
+      }
+    },
+    "plan": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "detail": { "type": "string", "maxLength": 5000 },
+          "priority": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "url": { "oneOf": [ { "$ref": "#/$defs/url" }, { "type": "null" } ] }
+        }
+      }
+    },
+    "suggestions": {
+      "type": "array",
+      "maxItems": 500,
+      "description": "Title/meta suggestions (applied in phase 3).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["url", "field", "proposed"],
+        "properties": {
+          "url": { "$ref": "#/$defs/url" },
+          "lang": { "$ref": "#/$defs/lang" },
+          "field": { "enum": ["title", "description", "focus_keyword"] },
+          "proposed": { "type": "string", "minLength": 1, "maxLength": 1000 },
+          "reason": { "type": "string", "maxLength": 2000 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "count": { "type": "integer", "minimum": 0 },
+    "ratio": { "type": "number", "minimum": 0, "maximum": 1 },
+    "position": { "type": "number", "minimum": 0 },
+    "url": { "type": "string", "pattern": "^https?://", "maxLength": 2000 },
+    "lang": { "type": "string", "pattern": "^[a-z]{2,3}([_-][A-Za-z]{2,4})?$" },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["clicks", "impressions"],
+      "properties": {
+        "clicks": { "$ref": "#/$defs/count" },
+        "impressions": { "$ref": "#/$defs/count" },
+        "ctr": { "$ref": "#/$defs/ratio" },
+        "position": { "$ref": "#/$defs/position" }
+      }
+    }
+  }
+}
