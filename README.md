@@ -4,7 +4,7 @@ WordPress plugin that shows MME's **monthly SEO report** inside wp-admin: result
 
 The plugin **does not fetch data**. Each month MME pulls the numbers from mmeseo (seo.mme.vn), writes one report JSON per calendar month, and pushes it into the site with WP-CLI over SSH. The plugin validates the JSON, stores it as a **draft**, and clients only see it once it is **published**. It makes no outbound requests and stores no third-party tokens. It runs alongside Rank Math (free) and Polylang.
 
-Spec: `docs/MME-SEO-PLUGIN-SPEC.md` (Bản 3, in the apt project). Built so far: dashboard v2 (F1, three tiers), freshness bar (F7), monthly history, client to-do, wp-admin Dashboard widget, print/PDF, WP-CLI import/publish, settings. Not built yet: per-post panel (F2), change log (F4), site checks (F5), suggestions (F6), REST and JSON upload. The plugin replaces the theme's own SEO board (`inc/class-seo-dashboard.php`, `seo-report.html`, `data/seo-data.json`) – see spec §12.
+Spec: [`docs/SPEC.md`](docs/SPEC.md) (Bản 3). Monthly process and the report-building tools: repo `hoangmme/mme-playbook` (`04-seo-hang-thang.md`, `06-cong-cu-seo.md`, `tools/`). Built so far: dashboard v2 (F1, three tiers), freshness bar (F7), monthly history, client to-do, wp-admin Dashboard widget, print/PDF, WP-CLI import/publish, settings. Not built yet: per-post panel (F2), change log (F4), site checks (F5), suggestions (F6), REST and JSON upload. The plugin replaces the theme's own SEO board (`inc/class-seo-dashboard.php`, `seo-report.html`, `data/seo-data.json`) – see spec §12.
 
 Requirements: PHP ≥ 7.4, WordPress ≥ 6.2, WP-CLI on the server.
 
