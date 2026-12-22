@@ -265,7 +265,7 @@ class MME_SEO_Settings {
 							<p class="description">
 								<?php
 								/* translators: %s: agency name. */
-								echo esc_html( sprintf( __( 'Số liệu tầng "Số liệu Google xác nhận" do hệ thống MMe SEO lấy nguyên từ Google Search Console. Nhờ %s cấp quyền xem Search Console (người dùng hạn chế) cho người phụ trách để bấm "Đối chiếu trên Google Search Console" và xem đúng khoảng ngày của kỳ.', 'mme-seo-connector' ), self::agency_name() ) );
+								echo esc_html( sprintf( __( 'Số liệu tầng "Số liệu Google xác nhận" lấy nguyên từ Google Search Console. Nhờ %s cấp quyền xem Search Console (người dùng hạn chế) cho người phụ trách để bấm "Đối chiếu trên Google Search Console" và xem đúng khoảng ngày của kỳ.', 'mme-seo-connector' ), self::agency_name() ) );
 								?>
 							</p>
 						</td>

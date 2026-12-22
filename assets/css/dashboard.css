@@ -192,6 +192,13 @@
 .mme-seo-tier--work { border-bottom-color: #50575e; }
 .mme-seo-tier-title { margin: 0; font-size: 18px; }
 .mme-seo-source { margin: 2px 0 0; color: var(--mme-muted); font-size: 12px; }
+.mme-seo-grid--stack { grid-template-columns: minmax(0, 1fr); }
+.mme-seo-insight-cell { min-width: 220px; width: 45%; }
+.mme-seo-grid--stack .mme-seo-table td:first-child, #mme-seo-queries-all td:first-child { min-width: 150px; }
+.mme-seo-insight { display: inline-block; padding: 0 6px; border-radius: 3px; font-size: 11px; font-weight: 600; line-height: 1.7; white-space: nowrap; background: #f0f0f1; color: var(--mme-text-2); }
+.mme-seo-insight--action { background: #fcf0f1; color: var(--mme-bad); }
+.mme-seo-insight--watch { background: var(--mme-warn-bg); color: var(--mme-warn); }
+.mme-seo-insight--good { background: var(--mme-good-bg); color: var(--mme-good); }
 .mme-seo-system { display: inline-block; padding: 0 6px; margin-right: 2px; border-radius: 3px; background: #ecebfa; color: #4a3aa7; font-weight: 600; line-height: 1.6; }
 .mme-seo-hint { margin: 0 0 12px; color: var(--mme-text-2); font-size: 13px; max-width: 900px; }
 .mme-seo-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 12px; margin-bottom: 12px; }

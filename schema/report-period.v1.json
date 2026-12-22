@@ -134,6 +134,9 @@
           },
           "change_impressions": {
             "type": "integer"
+          },
+          "insight": {
+            "$ref": "#/$defs/insight"
           }
         }
       }
@@ -171,6 +174,9 @@
             "type": "string",
             "maxLength": 100,
             "description": "Optional group for the filter (e.g. brand, svr, eudr)."
+          },
+          "insight": {
+            "$ref": "#/$defs/insight"
           }
         }
       }
@@ -475,6 +481,18 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "checked_depth": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "description": "How many results were checked. With rank null: measured but not found, shown as 'Ngoài top N'."
+                  },
+                  "prev_checked_depth": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "description": "Same for prev_rank."
                   }
                 }
               }
@@ -1005,6 +1023,29 @@
       "minLength": 1,
       "maxLength": 200,
       "description": "Where the numbers come from, e.g. 'DataForSEO Backlinks'."
+    },
+    "insight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "description": "MMe SEO's comment on this row, shown in the 'Nhận định' column.",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "level": {
+          "enum": [
+            "action",
+            "watch",
+            "good",
+            "ignore"
+          ]
+        }
+      }
     }
   }
 }

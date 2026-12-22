@@ -35,7 +35,9 @@ class MME_SEO_Report_View {
 		self::gsc_hint();
 		self::block_overview( $r );
 		self::block_history();
-		echo '<div class="mme-seo-grid">';
+		// The insight column needs room: stack the two tables instead of placing them side by side.
+		$wide = self::pluck( isset( $r['top_queries'] ) ? $r['top_queries'] : array(), 'insight' ) || self::pluck( isset( $r['top_pages'] ) ? $r['top_pages'] : array(), 'insight' );
+		echo '<div class="mme-seo-grid' . ( $wide ? ' mme-seo-grid--stack' : '' ) . '">';
 		self::block_queries( $r, 15 );
 		self::block_pages( $r, 15 );
 		echo '</div>';
@@ -87,19 +89,19 @@ class MME_SEO_Report_View {
 	/* ------------------------------------------------------------------ */
 
 	/**
-	 * "MMe SEO · dữ liệu gốc: Google Search Console · 01/11–26/11/2026 · property".
+	 * "Nguồn: Google Search Console · 01/11–26/11/2026 · property" – plain Google numbers, no MMe SEO chip.
 	 *
 	 * @return string
 	 */
 	private static function gsc_label() {
 		list( $s, $e ) = MME_SEO_Periods::date_range( self::$row );
 		$prop          = isset( self::$row['report']['gsc_property'] ) ? self::$row['report']['gsc_property'] : '';
-		$label         = self::system_label( 'Google Search Console' ) . ' · ' . self::range_label( $s, $e );
+		$label         = __( 'Nguồn: Google Search Console', 'mme-seo-connector' ) . ' · ' . self::range_label( $s, $e );
 		return '' !== $prop ? $label . ' · ' . $prop : $label;
 	}
 
 	/**
-	 * "MMe SEO · dữ liệu gốc: <origin>" – our system collects it, the origin says whose numbers they are.
+	 * "MMe SEO · nguồn: <origin>" – only for blocks MMe SEO measures, compares or analyses itself.
 	 *
 	 * @param string $origin Origin, e.g. "Google Search Console". Empty = MMe SEO's own data.
 	 * @return string
@@ -109,7 +111,7 @@ class MME_SEO_Report_View {
 			return MME_SEO_SYSTEM_NAME;
 		}
 		/* translators: %s: data origin. */
-		return MME_SEO_SYSTEM_NAME . ' · ' . sprintf( __( 'dữ liệu gốc: %s', 'mme-seo-connector' ), $origin );
+		return MME_SEO_SYSTEM_NAME . ' · ' . sprintf( __( 'nguồn: %s', 'mme-seo-connector' ), $origin );
 	}
 
 	/**
@@ -124,6 +126,50 @@ class MME_SEO_Report_View {
 			return '<p class="mme-seo-source"><span class="mme-seo-system">' . esc_html( MME_SEO_SYSTEM_NAME ) . '</span> ' . esc_html( substr( $source, strlen( $lead ) ) ) . '</p>';
 		}
 		return '<p class="mme-seo-source">' . esc_html( $source ) . '</p>';
+	}
+
+	/**
+	 * Rank: number, "Ngoài top N" (measured, not found) or "Chưa đo".
+	 *
+	 * @param int|float|null $rank  Rank.
+	 * @param int            $depth Results checked, 0 = not measured.
+	 * @return string
+	 */
+	private static function rank_text( $rank, $depth ) {
+		if ( null === $rank && $depth ) {
+			/* translators: %d: number of results checked. */
+			return sprintf( __( 'Ngoài top %d', 'mme-seo-connector' ), $depth );
+		}
+		return self::na( $rank, is_float( $rank ) ? 1 : 0 );
+	}
+
+	/**
+	 * Column heading "MMe SEO Nhận định".
+	 *
+	 * @return string Safe HTML.
+	 */
+	private static function insight_heading() {
+		return '<span class="mme-seo-system">' . esc_html( MME_SEO_SYSTEM_NAME ) . '</span> ' . esc_html__( 'Nhận định', 'mme-seo-connector' );
+	}
+
+	/**
+	 * One insight cell. Levels: action (needs work), watch, good, ignore (not a target).
+	 *
+	 * @param array|null $insight { text, level }.
+	 * @return string Safe HTML.
+	 */
+	private static function insight_html( $insight ) {
+		if ( ! is_array( $insight ) || empty( $insight['text'] ) ) {
+			return '<span class="mme-seo-sub">–</span>';
+		}
+		$labels = array(
+			'action' => __( 'Cần làm', 'mme-seo-connector' ),
+			'watch'  => __( 'Theo dõi', 'mme-seo-connector' ),
+			'good'   => __( 'Tốt', 'mme-seo-connector' ),
+			'ignore' => __( 'Bỏ qua', 'mme-seo-connector' ),
+		);
+		$level  = isset( $insight['level'], $labels[ $insight['level'] ] ) ? $insight['level'] : 'watch';
+		return '<span class="mme-seo-insight mme-seo-insight--' . esc_attr( $level ) . '">' . esc_html( $labels[ $level ] ) . '</span> ' . esc_html( $insight['text'] );
 	}
 
 	/**
@@ -154,7 +200,7 @@ class MME_SEO_Report_View {
 	}
 
 	/**
-	 * "MMe SEO · dữ liệu gốc: DataForSEO Backlinks · đo 03/12/2026" / "MMe SEO · rank tracking · Chưa đo".
+	 * "MMe SEO · nguồn: DataForSEO Backlinks · đo 03/12/2026" / "MMe SEO · rank tracking · Chưa đo".
 	 *
 	 * @param array $block Block with source/measured_at.
 	 * @return string
@@ -375,7 +421,7 @@ class MME_SEO_Report_View {
 		if ( empty( self::$row['report']['gsc_property'] ) ) {
 			return;
 		}
-		echo '<p class="mme-seo-hint">' . esc_html__( 'Hệ thống MMe SEO của MME kết nối Google Search Console của website, lấy nguyên số liệu của Google rồi tổng hợp, so sánh và lập báo cáo này. Bấm "Đối chiếu" để mở GSC cùng khoảng ngày (cần quyền xem property – có thể nhờ MME cấp quyền "người dùng hạn chế").', 'mme-seo-connector' ) . '</p>';
+		echo '<p class="mme-seo-hint">' . esc_html__( 'Lượt click, hiển thị và vị trí ở phần này là số của Google, giữ nguyên. Chỗ nào có nhãn MMe SEO là phần hệ thống của MME làm thêm: nhận định từng dòng, so sánh các tháng, đo thứ hạng theo từng nước, backlink và kiểm tra nội dung. Bấm "Đối chiếu" để mở GSC cùng khoảng ngày (cần quyền xem property – có thể nhờ MME cấp quyền "người dùng hạn chế").', 'mme-seo-connector' ) . '</p>';
 	}
 
 	/**
@@ -531,7 +577,7 @@ class MME_SEO_Report_View {
 		self::card_open(
 			__( 'Lịch sử theo tháng', 'mme-seo-connector' ),
 			/* translators: 1: date range, 2: count. */
-			self::system_label( 'Google Search Console' ) . ' · ' . sprintf( __( 'tổng từng tháng · %1$s · %2$d kỳ đã xuất bản', 'mme-seo-connector' ), self::range_label( $first['start'], $last['end'] ), count( array_filter( $hist, function ( $h ) { return MME_SEO_Periods::STATUS_PUBLISHED === $h['status']; } ) ) ), // phpcs:ignore Generic.Formatting.MultipleStatementAlignment
+			self::system_label() . ' · ' . sprintf( __( 'lưu và tổng hợp từng tháng từ Google Search Console · %1$s · %2$d kỳ đã xuất bản', 'mme-seo-connector' ), self::range_label( $first['start'], $last['end'] ), count( array_filter( $hist, function ( $h ) { return MME_SEO_Periods::STATUS_PUBLISHED === $h['status']; } ) ) ), // phpcs:ignore Generic.Formatting.MultipleStatementAlignment
 			''
 		);
 		echo '<div class="mme-seo-charts">';
@@ -581,6 +627,7 @@ class MME_SEO_Report_View {
 		$groups = array_values( array_unique( array_filter( self::pluck( $rows, 'group' ) ) ) );
 		sort( $groups );
 		$table_id = 'mme-seo-queries-' . ( $limit ? 'top' : 'all' );
+		$insights = (bool) self::pluck( $rows, 'insight' );
 		self::card_open(
 			$limit ? __( 'Truy vấn hàng đầu', 'mme-seo-connector' ) : __( 'Tất cả truy vấn trong báo cáo', 'mme-seo-connector' ),
 			self::gsc_label(),
@@ -604,6 +651,7 @@ class MME_SEO_Report_View {
 				<th class="num"><?php esc_html_e( 'Hiển thị', 'mme-seo-connector' ); ?></th>
 				<th class="num"><?php esc_html_e( 'CTR', 'mme-seo-connector' ); ?></th>
 				<th class="num"><?php esc_html_e( 'Vị trí', 'mme-seo-connector' ); ?></th>
+				<?php if ( $insights ) : ?><th><?php echo self::insight_heading(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></th><?php endif; ?>
 			</tr></thead>
 			<tbody>
 			<?php foreach ( $shown as $q ) : ?>
@@ -615,6 +663,7 @@ class MME_SEO_Report_View {
 					<td class="num"><?php echo esc_html( self::num( $q['impressions'] ) ); ?></td>
 					<td class="num"><?php echo esc_html( self::pct( $ctr ) ); ?></td>
 					<td class="num"><?php echo esc_html( isset( $q['position'] ) ? self::num( $q['position'], 1 ) : '–' ); ?></td>
+					<?php if ( $insights ) : ?><td class="mme-seo-insight-cell"><?php echo self::insight_html( isset( $q['insight'] ) ? $q['insight'] : null ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td><?php endif; ?>
 				</tr>
 			<?php endforeach; ?>
 			</tbody>
@@ -644,7 +693,8 @@ class MME_SEO_Report_View {
 			self::gsc_label(),
 			self::gsc_button( 'page', array(), __( 'Đối chiếu', 'mme-seo-connector' ), true )
 		);
-		$shown = $limit ? array_slice( $rows, 0, $limit ) : $rows;
+		$shown    = $limit ? array_slice( $rows, 0, $limit ) : $rows;
+		$insights = (bool) self::pluck( $rows, 'insight' );
 		?>
 		<div class="mme-seo-scroll">
 		<table class="widefat striped mme-seo-table">
@@ -653,6 +703,7 @@ class MME_SEO_Report_View {
 				<th class="num"><?php esc_html_e( 'Click', 'mme-seo-connector' ); ?></th>
 				<th class="num"><?php esc_html_e( 'Hiển thị', 'mme-seo-connector' ); ?></th>
 				<th class="num"><?php esc_html_e( 'Vị trí', 'mme-seo-connector' ); ?></th>
+				<?php if ( $insights ) : ?><th><?php echo self::insight_heading(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></th><?php endif; ?>
 			</tr></thead>
 			<tbody>
 			<?php foreach ( $shown as $p ) : ?>
@@ -661,6 +712,7 @@ class MME_SEO_Report_View {
 					<td class="num"><?php echo esc_html( self::num( $p['clicks'] ) ); ?></td>
 					<td class="num"><?php echo esc_html( self::num( $p['impressions'] ) ); ?></td>
 					<td class="num"><?php echo esc_html( isset( $p['position'] ) ? self::num( $p['position'], 1 ) : '–' ); ?></td>
+					<?php if ( $insights ) : ?><td class="mme-seo-insight-cell"><?php echo self::insight_html( isset( $p['insight'] ) ? $p['insight'] : null ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td><?php endif; ?>
 				</tr>
 			<?php endforeach; ?>
 			</tbody>
@@ -708,7 +760,7 @@ class MME_SEO_Report_View {
 				return $a['change_clicks'] - $b['change_clicks'];
 			}
 		);
-		self::card_open( __( 'Trang tăng/giảm nhiều nhất', 'mme-seo-connector' ), self::gsc_label() . ' · ' . __( 'số click so với tháng trước', 'mme-seo-connector' ) );
+		self::card_open( __( 'Trang tăng/giảm nhiều nhất', 'mme-seo-connector' ), self::system_label() . ' · ' . __( 'so sánh số click với tháng trước, từ số liệu Google Search Console', 'mme-seo-connector' ) );
 		echo '<div class="mme-seo-grid mme-seo-grid--inner">';
 		foreach ( array(
 			array( __( 'Tăng nhiều nhất', 'mme-seo-connector' ), array_slice( $gainers, 0, 5 ), 'up' ),
@@ -871,14 +923,17 @@ class MME_SEO_Report_View {
 		}
 		?>
 		<div class="mme-seo-scroll">
+		<?php $has_metrics = self::pluck( $rows, 'volume' ) || self::pluck( $rows, 'difficulty' ) || self::pluck( $rows, 'intent' ); ?>
 		<table class="widefat striped mme-seo-table" id="mme-seo-keywords">
 			<thead><tr>
 				<th><?php esc_html_e( 'Từ khoá', 'mme-seo-connector' ); ?></th>
 				<?php if ( $groups ) : ?><th><?php esc_html_e( 'Nhóm', 'mme-seo-connector' ); ?></th><?php endif; ?>
 				<th><?php esc_html_e( 'Thị trường', 'mme-seo-connector' ); ?></th>
+				<?php if ( $has_metrics ) : ?>
 				<th class="num"><?php esc_html_e( 'Lượt tìm/tháng', 'mme-seo-connector' ); ?></th>
 				<th class="num"><?php esc_html_e( 'Độ khó', 'mme-seo-connector' ); ?></th>
 				<th><?php esc_html_e( 'Ý định', 'mme-seo-connector' ); ?></th>
+				<?php endif; ?>
 				<th class="num"><?php esc_html_e( 'Thứ hạng', 'mme-seo-connector' ); ?></th>
 				<th class="num"><?php esc_html_e( 'Kỳ trước', 'mme-seo-connector' ); ?></th>
 				<th class="num"><?php esc_html_e( 'Thay đổi', 'mme-seo-connector' ); ?></th>
@@ -892,23 +947,33 @@ class MME_SEO_Report_View {
 				$int   = isset( $k['intent'] ) ? $k['intent'] : null;
 				$rank  = isset( $k['rank'] ) ? $k['rank'] : null;
 				$prev  = isset( $k['prev_rank'] ) ? $k['prev_rank'] : null;
+				$depth  = isset( $k['checked_depth'] ) ? (int) $k['checked_depth'] : 0;
+				$pdepth = isset( $k['prev_checked_depth'] ) ? (int) $k['prev_checked_depth'] : 0;
 				$chg   = '–';
 				$cls   = 'flat';
 				if ( null !== $rank && null !== $prev ) {
 					$d   = $prev - $rank;
 					$chg = abs( $d ) < 0.05 ? '→ 0' : ( $d > 0 ? '▲ ' : '▼ ' ) . self::num( abs( $d ), 0 );
 					$cls = abs( $d ) < 0.05 ? 'flat' : ( $d > 0 ? 'up' : 'down' );
+				} elseif ( null !== $prev && $depth ) {
+					$chg = '▼ ' . __( 'rời top', 'mme-seo-connector' );
+					$cls = 'down';
+				} elseif ( null !== $rank && $pdepth ) {
+					$chg = '▲ ' . __( 'mới vào', 'mme-seo-connector' );
+					$cls = 'up';
 				}
 				?>
 				<tr data-group="<?php echo esc_attr( isset( $k['group'] ) ? $k['group'] : '' ); ?>">
 					<td><strong><?php echo esc_html( $k['keyword'] ); ?></strong></td>
 					<?php if ( $groups ) : ?><td><?php echo esc_html( isset( $k['group'] ) ? $k['group'] : '' ); ?></td><?php endif; ?>
 					<td><?php echo esc_html( isset( $k['market'] ) ? $k['market'] : '' ); ?></td>
+					<?php if ( $has_metrics ) : ?>
 					<td class="num<?php echo esc_attr( self::na_class( $vol ) ); ?>"><?php echo esc_html( self::na( $vol ) ); ?></td>
 					<td class="num<?php echo esc_attr( self::na_class( $kd ) ); ?>"><?php echo esc_html( self::na( $kd ) ); ?></td>
 					<td class="<?php echo esc_attr( trim( self::na_class( $int ) ) ); ?>"><?php echo esc_html( null === $int ? __( 'Chưa đo', 'mme-seo-connector' ) : $int ); ?></td>
-					<td class="num<?php echo esc_attr( self::na_class( $rank ) ); ?>"><?php echo esc_html( self::na( $rank, is_float( $rank ) ? 1 : 0 ) ); ?></td>
-					<td class="num<?php echo esc_attr( self::na_class( $prev ) ); ?>"><?php echo esc_html( self::na( $prev, is_float( $prev ) ? 1 : 0 ) ); ?></td>
+					<?php endif; ?>
+					<td class="num<?php echo esc_attr( self::na_class( $rank ) ); ?>"><?php echo esc_html( self::rank_text( $rank, $depth ) ); ?></td>
+					<td class="num<?php echo esc_attr( self::na_class( $prev ) ); ?>"><?php echo esc_html( self::rank_text( $prev, $pdepth ) ); ?></td>
 					<td class="num mme-seo-<?php echo esc_attr( $cls ); ?>"><?php echo esc_html( $chg ); ?></td>
 					<td><?php self::url_cell( isset( $k['url'] ) ? $k['url'] : null ); ?></td>
 				</tr>
@@ -1404,7 +1469,7 @@ class MME_SEO_Report_View {
 		if ( ! $hist ) {
 			return;
 		}
-		self::card_open( __( 'Lịch sử theo tháng', 'mme-seo-connector' ), self::system_label( 'Google Search Console' ) . ' · ' . __( 'tổng từng kỳ đã xuất bản', 'mme-seo-connector' ) );
+		self::card_open( __( 'Lịch sử theo tháng', 'mme-seo-connector' ), self::system_label() . ' · ' . __( 'lưu và tổng hợp từng tháng từ Google Search Console', 'mme-seo-connector' ) );
 		?>
 		<div class="mme-seo-scroll">
 		<table class="widefat striped mme-seo-table">
