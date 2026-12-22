@@ -21,7 +21,7 @@ Then upload the zip in **Plugins → Add New → Upload**, or over SSH:
 ```bash
 WP=/var/www/example.com/htdocs
 U=$(stat -c %U $WP/wp-load.php)       # run wp as the owner of the files
-sudo -H -u $U -- wp --path=$WP plugin install /tmp/mme-seo-connector-0.4.2.zip --activate
+sudo -H -u $U -- wp --path=$WP plugin install /tmp/mme-seo-connector-0.4.3.zip --activate
 sudo -H -u $U -- wp --path=$WP mme-seo grant <mme-user>   # MME's own account only
 ```
 
@@ -123,7 +123,7 @@ Required: `schema`, `period` (YYYY-MM), `data_through` (a date inside the period
 Optional, tier 1 (GSC): `period_start`, `period_end` (date range; default 1st of month → `data_through`), `gsc_property` (`sc-domain:…` or URL prefix), `prev_totals`, `daily`, `top_pages` (`change_clicks` drives the gainers/losers list), `top_queries` (optional `group`); `insight` {text, level action|watch|good|ignore} on `top_queries` and `top_pages`, `countries` (GSC alpha-3 code), `devices`, `by_url`.
 
 Optional, tier 2 (`mme` object; each block has `source` and `measured_at`, `null` = not measured → "Chưa đo"):
-`keywords` {rows: keyword, group, market, volume, difficulty, intent, rank, prev_rank, checked_depth, prev_checked_depth, url – rank null + checked_depth shows "Ngoài top N"; the volume/difficulty/intent columns are hidden when no row has them}, `competitors` {rows: domain, keywords_shared, avg_position, note}, `backlinks` {backlinks, referring_domains, spam_score, new_domains, lost_domains, top_domains}, `technical` {score, issues: title, severity, count, status, url}, `pillars` [title, url, status live|needs_work|planned, role, keywords, note], `roadmap` [title, pillar, lang, keyword, status planned|writing|published, url, slug].
+`keywords` {rows: keyword, group, market, volume, difficulty, intent, rank, prev_rank, checked_depth, prev_checked_depth, rank_mobile, mobile_checked_depth, url – rank null + checked_depth shows "Ngoài top N"; the volume/difficulty/intent columns are hidden when no row has them}, `competitors` {rows: domain, keywords_shared, avg_position, note}, `backlinks` {backlinks, referring_domains, spam_score, new_domains, lost_domains, top_domains}, `technical` {score, issues: title, severity, count, status, url}, `pillars` [title, url, status live|needs_work|planned, role, keywords, note], `roadmap` [title, pillar, lang, keyword, status planned|writing|published, url, slug].
 
 Optional, tier 3: `work_log` (`type`: `technical`, `onpage`, `content`, `redirect`, `link`, `report`), `plan` (`priority` 1–5), `client_todo` [id, title, detail, due, done], `note` (minimal HTML, `wp_kses_post`), `prepared_by`, `next_update_eta`, `suggestions`. The legacy v1 `keywords` list (`start`/`end`) is still shown in tier 2 when `mme.keywords` is absent.
 

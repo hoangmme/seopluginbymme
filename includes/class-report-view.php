@@ -84,12 +84,17 @@ class MME_SEO_Report_View {
 	public static function render_detail_tab( array $row ) {
 		self::$row = $row;
 		$r         = $row['report'];
+		$mme       = isset( $r['mme'] ) && is_array( $r['mme'] ) ? $r['mme'] : array();
+		if ( self::has_measured_ranks( $mme ) ) {
+			self::tier_header( 'mme', __( 'MMe SEO theo dõi thứ hạng', 'mme-seo-connector' ), __( 'MMe SEO tự đo vị trí của web trên Google, trên máy tính và điện thoại, ở từng nước khách mua. Google Search Console không có số liệu này.', 'mme-seo-connector' ), '' );
+			self::block_mme_keywords( $r, $mme, true );
+		}
 		self::tier_header( 'gsc', __( 'Chi tiết số liệu Google', 'mme-seo-connector' ), self::gsc_label(), self::gsc_button( '', array(), __( 'Đối chiếu trên Google Search Console', 'mme-seo-connector' ), true ) );
 		self::block_daily_table( $r );
 		self::block_history_table();
 		self::block_queries( $r, 0 );
 		self::block_pages( $r, 0 );
-		self::tier_header( 'site', __( 'Nội dung đang có trên site', 'mme-seo-connector' ), '', '' );
+		self::tier_header( 'site', __( 'MMe SEO kiểm tra nội dung trên web', 'mme-seo-connector' ), '', '' );
 		self::block_content_audit();
 	}
 
@@ -902,10 +907,11 @@ class MME_SEO_Report_View {
 	/**
 	 * Target keywords (mme.keywords), or the legacy v1 "keywords" list.
 	 *
-	 * @param array $r   Report.
-	 * @param array $mme MME block.
+	 * @param array $r      Report.
+	 * @param array $mme    MME block.
+	 * @param bool  $detail Also show the rank on phones, when it was measured.
 	 */
-	private static function block_mme_keywords( array $r, array $mme ) {
+	private static function block_mme_keywords( array $r, array $mme, $detail = false ) {
 		if ( ! empty( $mme['keywords'] ) ) {
 			$block = $mme['keywords'];
 			$rows  = isset( $block['rows'] ) ? $block['rows'] : array();
@@ -950,6 +956,7 @@ class MME_SEO_Report_View {
 		}
 		?>
 		<div class="mme-seo-scroll">
+		<?php $has_mobile = $detail && ( self::pluck( $rows, 'rank_mobile' ) || self::pluck( $rows, 'mobile_checked_depth' ) ); ?>
 		<?php $has_metrics = self::pluck( $rows, 'volume' ) || self::pluck( $rows, 'difficulty' ) || self::pluck( $rows, 'intent' ); ?>
 		<table class="widefat striped mme-seo-table" id="mme-seo-keywords">
 			<thead><tr>
@@ -961,8 +968,9 @@ class MME_SEO_Report_View {
 				<th class="num"><?php esc_html_e( 'Độ khó', 'mme-seo-connector' ); ?></th>
 				<th><?php esc_html_e( 'Ý định', 'mme-seo-connector' ); ?></th>
 				<?php endif; ?>
-				<th class="num"><?php esc_html_e( 'Thứ hạng', 'mme-seo-connector' ); ?></th>
-				<th class="num"><?php esc_html_e( 'Kỳ trước', 'mme-seo-connector' ); ?></th>
+				<th class="num"><?php echo esc_html( $has_mobile ? __( 'Máy tính', 'mme-seo-connector' ) : __( 'Thứ hạng', 'mme-seo-connector' ) ); ?></th>
+				<?php if ( $has_mobile ) : ?><th class="num"><?php esc_html_e( 'Điện thoại', 'mme-seo-connector' ); ?></th><?php endif; ?>
+				<th class="num"><?php echo esc_html( $has_mobile ? __( 'Kỳ trước (máy tính)', 'mme-seo-connector' ) : __( 'Kỳ trước', 'mme-seo-connector' ) ); ?></th>
 				<th class="num"><?php esc_html_e( 'Thay đổi', 'mme-seo-connector' ); ?></th>
 				<th><?php esc_html_e( 'URL xếp hạng', 'mme-seo-connector' ); ?></th>
 			</tr></thead>
@@ -976,6 +984,8 @@ class MME_SEO_Report_View {
 				$prev  = isset( $k['prev_rank'] ) ? $k['prev_rank'] : null;
 				$depth  = isset( $k['checked_depth'] ) ? (int) $k['checked_depth'] : 0;
 				$pdepth = isset( $k['prev_checked_depth'] ) ? (int) $k['prev_checked_depth'] : 0;
+				$mobile = isset( $k['rank_mobile'] ) ? $k['rank_mobile'] : null;
+				$mdepth = isset( $k['mobile_checked_depth'] ) ? (int) $k['mobile_checked_depth'] : 0;
 				$chg   = '–';
 				$cls   = 'flat';
 				if ( null !== $rank && null !== $prev ) {
@@ -1000,6 +1010,7 @@ class MME_SEO_Report_View {
 					<td class="<?php echo esc_attr( trim( self::na_class( $int ) ) ); ?>"><?php echo esc_html( null === $int ? __( 'Chưa đo', 'mme-seo-connector' ) : $int ); ?></td>
 					<?php endif; ?>
 					<td class="num<?php echo esc_attr( self::na_class( $rank ) ); ?>"><?php echo esc_html( self::rank_text( $rank, $depth ) ); ?></td>
+					<?php if ( $has_mobile ) : ?><td class="num<?php echo esc_attr( self::na_class( $mobile ) ); ?>"><?php echo esc_html( self::rank_text( $mobile, $mdepth ) ); ?></td><?php endif; ?>
 					<td class="num<?php echo esc_attr( self::na_class( $prev ) ); ?>"><?php echo esc_html( self::rank_text( $prev, $pdepth ) ); ?></td>
 					<td class="num mme-seo-<?php echo esc_attr( $cls ); ?>"><?php echo esc_html( $chg ); ?></td>
 					<td><?php self::url_cell( isset( $k['url'] ) ? $k['url'] : null ); ?></td>
@@ -1575,7 +1586,7 @@ class MME_SEO_Report_View {
 					<td><a href="<?php echo esc_url( $p['url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $p['title'] ); ?></a><?php echo 'publish' !== $p['status'] ? ' <span class="mme-seo-tag">' . esc_html__( 'nháp', 'mme-seo-connector' ) . '</span>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td>
 					<td><?php echo esc_html( isset( $types[ $p['type'] ] ) ? $types[ $p['type'] ] : $p['type'] ); ?></td>
 					<td><?php echo esc_html( '' !== $p['lang'] ? strtoupper( $p['lang'] ) : '–' ); ?></td>
-					<td class="num"><?php echo esc_html( self::num( $p['words'] ) ); ?></td>
+					<td class="num"<?php echo $p['words'] ? '' : ' title="' . esc_attr__( 'Nội dung nằm trong mẫu trang nên không đếm được ở đây.', 'mme-seo-connector' ) . '"'; ?>><?php echo esc_html( $p['words'] ? self::num( $p['words'] ) : __( 'Theo mẫu trang', 'mme-seo-connector' ) ); ?></td>
 					<td class="<?php echo $p['meta'] ? 'mme-seo-up' : 'mme-seo-down'; ?>"><?php echo esc_html( $p['meta'] ? '✓ ' . __( 'Có', 'mme-seo-connector' ) : '✗ ' . __( 'Thiếu', 'mme-seo-connector' ) ); ?></td>
 					<td><?php echo esc_html( '' !== $p['focus'] ? $p['focus'] : '–' ); ?></td>
 					<td><?php echo esc_html( $p['thumb'] ? '✓' : '–' ); ?></td>

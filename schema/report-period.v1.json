@@ -493,6 +493,16 @@
                     "minimum": 1,
                     "maximum": 100,
                     "description": "Same for prev_rank."
+                  },
+                  "rank_mobile": {
+                    "oneOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }],
+                    "description": "Same as rank, on phones. Shown in the detail tab."
+                  },
+                  "mobile_checked_depth": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "description": "Same as checked_depth, on phones."
                   }
                 }
               }
