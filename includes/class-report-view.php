@@ -404,7 +404,9 @@ class MME_SEO_Report_View {
 			'pak' => 'Pakistan', 'bgd' => 'Bangladesh', 'lka' => 'Sri Lanka', 'are' => 'UAE', 'sau' => 'Ả Rập Xê Út',
 			'irn' => 'Iran', 'egy' => 'Ai Cập', 'nga' => 'Nigeria', 'cmr' => 'Cameroon', 'civ' => 'Bờ Biển Ngà',
 			'zaf' => 'Nam Phi', 'arg' => 'Argentina', 'chl' => 'Chile', 'col' => 'Colombia', 'per' => 'Peru',
-			'kaz' => 'Kazakhstan', 'zzz' => 'Không xác định',
+			'kaz' => 'Kazakhstan', 'blr' => 'Belarus', 'cze' => 'Séc', 'ken' => 'Kenya', 'lbr' => 'Liberia', 'tza' => 'Tanzania',
+			'gha' => 'Ghana', 'dnk' => 'Đan Mạch', 'hrv' => 'Croatia', 'cyp' => 'Síp', 'brn' => 'Brunei', 'isr' => 'Israel', 'ltu' => 'Litva',
+			'svn' => 'Slovenia', 'aut' => 'Áo', 'rou' => 'Romania', 'hun' => 'Hungary', 'prt' => 'Bồ Đào Nha', 'grc' => 'Hy Lạp', 'fin' => 'Phần Lan', 'nor' => 'Na Uy', 'irl' => 'Ireland', 'nzl' => 'New Zealand', 'zzz' => 'Không xác định',
 		);
 		$key = strtolower( $code );
 		return isset( $names[ $key ] ) ? $names[ $key ] : strtoupper( $code );

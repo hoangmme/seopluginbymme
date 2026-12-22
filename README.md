@@ -21,7 +21,7 @@ Then upload the zip in **Plugins → Add New → Upload**, or over SSH:
 ```bash
 WP=/var/www/example.com/htdocs
 U=$(stat -c %U $WP/wp-load.php)       # run wp as the owner of the files
-sudo -H -u $U -- wp --path=$WP plugin install /tmp/mme-seo-connector-0.4.0.zip --activate
+sudo -H -u $U -- wp --path=$WP plugin install /tmp/mme-seo-connector-0.4.1.zip --activate
 sudo -H -u $U -- wp --path=$WP mme-seo grant <mme-user>   # MME's own account only
 ```
 
