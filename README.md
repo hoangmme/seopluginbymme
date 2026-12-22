@@ -21,7 +21,7 @@ Then upload the zip in **Plugins → Add New → Upload**, or over SSH:
 ```bash
 WP=/var/www/example.com/htdocs
 U=$(stat -c %U $WP/wp-load.php)       # run wp as the owner of the files
-sudo -H -u $U -- wp --path=$WP plugin install /tmp/mme-seo-connector-0.3.0.zip --activate
+sudo -H -u $U -- wp --path=$WP plugin install /tmp/mme-seo-connector-0.3.1.zip --activate
 sudo -H -u $U -- wp --path=$WP mme-seo grant <mme-user>   # MME's own account only
 ```
 
@@ -63,7 +63,7 @@ Uninstalling (delete in wp-admin) removes the table, the options and the capabil
 
 **SEO menu → Báo cáo tháng**. Pick the month at the top right; **In / Lưu PDF** prints the current tab (print stylesheet hides wp-admin, buttons and filters). Two tabs:
 
-- **Báo cáo tháng**, three tiers. Every block shows its source and date range; anything not measured shows **"Chưa đo"**, never an estimate.
+- **Báo cáo tháng**, three tiers. Every block shows its source and date range, starting with **MMe SEO** (MME's system, `MME_SEO_SYSTEM_NAME` in `includes/agency.php`) and then the origin of the numbers: "MMe SEO · dữ liệu gốc: Google Search Console · 01/11–30/11/2026". `mme.*.source` values starting with "MMe SEO" are shown as MMe SEO's own measurement, others as "dữ liệu gốc: …". A month whose data stops before its last day is marked "tạm tính"; anything not measured shows **"Chưa đo"**, never an estimate.
   1. **Số liệu Google xác nhận** (Google Search Console, exact calendar month): KPI tiles vs last month, daily charts, **monthly history** across published periods, top queries (group filter when `group` is set), top pages, pages gaining/losing clicks, countries, devices. Each block has an **Đối chiếu trên Google Search Console** button (see below), each query/page/country row a small ↗ link with that filter.
   2. **Chỉ số MMe bổ sung (Google không có)** from `mme`: target keywords (volume, difficulty, intent, tracked rank vs previous, ranking URL, group filter), backlinks, technical health, SERP competitors (optional), pillar pages with **Sửa trang ✎**, satellite roadmap with **Viết tiếp / Sửa / Tạo bài mới**. Pillar/roadmap URLs are resolved to posts on this site when viewed (production host mapped onto the current site, Polylang language homes included), so the status shown ("Đã xuất bản", "Bản nháp", "Không tìm thấy trên site") is the real one.
   3. **Công việc**: work log, plan, **client to-do** (client administrators tick items done; stored on the site per period in option `mme_seo_todo_YYYY_MM`, kept when a draft is re-imported), specialist note.

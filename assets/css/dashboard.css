@@ -192,6 +192,7 @@
 .mme-seo-tier--work { border-bottom-color: #50575e; }
 .mme-seo-tier-title { margin: 0; font-size: 18px; }
 .mme-seo-source { margin: 2px 0 0; color: var(--mme-muted); font-size: 12px; }
+.mme-seo-system { display: inline-block; padding: 0 6px; margin-right: 2px; border-radius: 3px; background: #ecebfa; color: #4a3aa7; font-weight: 600; line-height: 1.6; }
 .mme-seo-hint { margin: 0 0 12px; color: var(--mme-text-2); font-size: 13px; max-width: 900px; }
 .mme-seo-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 12px; margin-bottom: 12px; }
 .mme-seo-card-head h3 { margin: 0; font-size: 15px; }

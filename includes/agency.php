@@ -13,6 +13,9 @@ defined( 'ABSPATH' ) || exit;
 /** Name shown as "Thực hiện bởi …" and "cập nhật bởi …". */
 define( 'MME_SEO_AGENCY_NAME', 'MME' );
 
+/** MME's SEO system (mmeseo). Named first in every source label so clients know who collects the data. */
+define( 'MME_SEO_SYSTEM_NAME', 'MMe SEO' );
+
 /** Phone as displayed. */
 define( 'MME_SEO_AGENCY_PHONE', '0906 220 284' );
 

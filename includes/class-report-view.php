@@ -46,7 +46,7 @@ class MME_SEO_Report_View {
 		echo '</div>';
 
 		$mme = isset( $r['mme'] ) && is_array( $r['mme'] ) ? $r['mme'] : array();
-		self::tier_header( 'mme', __( 'Chỉ số MMe bổ sung (Google không có)', 'mme-seo-connector' ), __( 'Nguồn ghi rõ ở từng mục. Ô "Chưa đo" là chỉ số chưa được đo trong kỳ này.', 'mme-seo-connector' ), '' );
+		self::tier_header( 'mme', __( 'Chỉ số MMe SEO bổ sung (Google không có)', 'mme-seo-connector' ), __( 'Nguồn ghi rõ ở từng mục. Ô "Chưa đo" là chỉ số chưa được đo trong kỳ này.', 'mme-seo-connector' ), '' );
 		self::block_mme_keywords( $r, $mme );
 		echo '<div class="mme-seo-grid">';
 		self::block_backlinks( $mme );
@@ -87,15 +87,53 @@ class MME_SEO_Report_View {
 	/* ------------------------------------------------------------------ */
 
 	/**
-	 * "Google Search Console · 01/11–26/11/2026".
+	 * "MMe SEO · dữ liệu gốc: Google Search Console · 01/11–26/11/2026 · property".
 	 *
 	 * @return string
 	 */
 	private static function gsc_label() {
 		list( $s, $e ) = MME_SEO_Periods::date_range( self::$row );
 		$prop          = isset( self::$row['report']['gsc_property'] ) ? self::$row['report']['gsc_property'] : '';
-		$label         = 'Google Search Console · ' . self::range_label( $s, $e );
+		$label         = self::system_label( 'Google Search Console' ) . ' · ' . self::range_label( $s, $e );
 		return '' !== $prop ? $label . ' · ' . $prop : $label;
+	}
+
+	/**
+	 * "MMe SEO · dữ liệu gốc: <origin>" – our system collects it, the origin says whose numbers they are.
+	 *
+	 * @param string $origin Origin, e.g. "Google Search Console". Empty = MMe SEO's own data.
+	 * @return string
+	 */
+	public static function system_label( $origin = '' ) {
+		if ( '' === $origin ) {
+			return MME_SEO_SYSTEM_NAME;
+		}
+		/* translators: %s: data origin. */
+		return MME_SEO_SYSTEM_NAME . ' · ' . sprintf( __( 'dữ liệu gốc: %s', 'mme-seo-connector' ), $origin );
+	}
+
+	/**
+	 * Source line HTML; a leading "MMe SEO" becomes a chip.
+	 *
+	 * @param string $source Source label (plain text).
+	 * @return string Safe HTML.
+	 */
+	private static function source_html( $source ) {
+		$lead = MME_SEO_SYSTEM_NAME . ' · ';
+		if ( 0 === strpos( $source, $lead ) ) {
+			return '<p class="mme-seo-source"><span class="mme-seo-system">' . esc_html( MME_SEO_SYSTEM_NAME ) . '</span> ' . esc_html( substr( $source, strlen( $lead ) ) ) . '</p>';
+		}
+		return '<p class="mme-seo-source">' . esc_html( $source ) . '</p>';
+	}
+
+	/**
+	 * Whether a date range stops before the last day of its month.
+	 *
+	 * @param string $end YYYY-MM-DD.
+	 * @return bool
+	 */
+	private static function is_partial( $end ) {
+		return gmdate( 'Y-m-t', strtotime( $end . ' UTC' ) ) !== $end;
 	}
 
 	/**
@@ -116,13 +154,21 @@ class MME_SEO_Report_View {
 	}
 
 	/**
-	 * "Source · đo 03/12/2026" / "Source · Chưa đo".
+	 * "MMe SEO · dữ liệu gốc: DataForSEO Backlinks · đo 03/12/2026" / "MMe SEO · rank tracking · Chưa đo".
 	 *
 	 * @param array $block Block with source/measured_at.
 	 * @return string
 	 */
 	private static function mme_label( array $block ) {
-		$source = ! empty( $block['source'] ) ? $block['source'] : 'MMe SEO';
+		$name   = MME_SEO_SYSTEM_NAME;
+		$source = ! empty( $block['source'] ) ? trim( str_ireplace( "(qua {$name})", '', $block['source'] ) ) : '';
+		if ( 0 === stripos( $source, $name ) ) {
+			// "MMe SEO audit" → our own measurement.
+			$own    = trim( substr( $source, strlen( $name ) ) );
+			$source = '' === $own ? $name : $name . ' · ' . $own;
+		} else {
+			$source = self::system_label( $source );
+		}
 		$date   = ! empty( $block['measured_at'] )
 			/* translators: %s: date. */
 			? sprintf( __( 'đo %s', 'mme-seo-connector' ), MME_SEO_Dashboard::format_date( $block['measured_at'] ) )
@@ -167,7 +213,7 @@ class MME_SEO_Report_View {
 			<div>
 				<h2 class="mme-seo-tier-title"><?php echo esc_html( $title ); ?></h2>
 				<?php if ( '' !== $sub ) : ?>
-					<p class="mme-seo-source"><?php echo esc_html( $sub ); ?></p>
+					<?php echo self::source_html( $sub ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in source_html(). ?>
 				<?php endif; ?>
 			</div>
 			<?php echo $action; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped in gsc_button(). ?>
@@ -187,7 +233,7 @@ class MME_SEO_Report_View {
 		echo '<section class="mme-seo-card"' . ( $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . '>';
 		echo '<div class="mme-seo-card-head"><div><h3>' . esc_html( $title ) . '</h3>';
 		if ( '' !== $source ) {
-			echo '<p class="mme-seo-source">' . esc_html( $source ) . '</p>';
+			echo self::source_html( $source ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in source_html().
 		}
 		echo '</div>' . $action . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- action is built escaped.
 	}
@@ -329,7 +375,7 @@ class MME_SEO_Report_View {
 		if ( empty( self::$row['report']['gsc_property'] ) ) {
 			return;
 		}
-		echo '<p class="mme-seo-hint">' . esc_html__( 'Số liệu tầng này lấy nguyên từ Google Search Console theo đúng tháng dương lịch. Bấm "Đối chiếu" để mở GSC cùng khoảng ngày (cần quyền xem property – có thể nhờ MME cấp quyền "người dùng hạn chế").', 'mme-seo-connector' ) . '</p>';
+		echo '<p class="mme-seo-hint">' . esc_html__( 'Hệ thống MMe SEO của MME kết nối Google Search Console của website, lấy nguyên số liệu của Google rồi tổng hợp, so sánh và lập báo cáo này. Bấm "Đối chiếu" để mở GSC cùng khoảng ngày (cần quyền xem property – có thể nhờ MME cấp quyền "người dùng hạn chế").', 'mme-seo-connector' ) . '</p>';
 	}
 
 	/**
@@ -340,9 +386,12 @@ class MME_SEO_Report_View {
 	private static function block_overview( array $r ) {
 		$t    = $r['totals'];
 		$prev = isset( $r['prev_totals'] ) && is_array( $r['prev_totals'] ) ? $r['prev_totals'] : array();
+		$end  = MME_SEO_Periods::date_range( self::$row )[1];
+		/* translators: %s: last day with data. */
+		$partial = self::is_partial( $end ) ? ' ' . sprintf( __( '(tạm tính đến %s)', 'mme-seo-connector' ), MME_SEO_Dashboard::format_date( $end ) ) : '';
 		self::card_open(
 			/* translators: %s: month. */
-			sprintf( __( 'Tổng quan tháng %s', 'mme-seo-connector' ), MME_SEO_Dashboard::format_month( self::$row['period'] ) ),
+			sprintf( __( 'Tổng quan tháng %s', 'mme-seo-connector' ), MME_SEO_Dashboard::format_month( self::$row['period'] ) ) . $partial,
 			self::gsc_label() . ( $prev ? ' · ' . __( 'so với tháng trước', 'mme-seo-connector' ) : '' ),
 			self::gsc_button( '', array(), __( 'Đối chiếu', 'mme-seo-connector' ), true )
 		);
@@ -482,7 +531,7 @@ class MME_SEO_Report_View {
 		self::card_open(
 			__( 'Lịch sử theo tháng', 'mme-seo-connector' ),
 			/* translators: 1: date range, 2: count. */
-			sprintf( __( 'Google Search Console · tổng từng tháng · %1$s · %2$d kỳ đã xuất bản', 'mme-seo-connector' ), self::range_label( $first['start'], $last['end'] ), count( array_filter( $hist, function ( $h ) { return MME_SEO_Periods::STATUS_PUBLISHED === $h['status']; } ) ) ), // phpcs:ignore Generic.Formatting.MultipleStatementAlignment
+			self::system_label( 'Google Search Console' ) . ' · ' . sprintf( __( 'tổng từng tháng · %1$s · %2$d kỳ đã xuất bản', 'mme-seo-connector' ), self::range_label( $first['start'], $last['end'] ), count( array_filter( $hist, function ( $h ) { return MME_SEO_Periods::STATUS_PUBLISHED === $h['status']; } ) ) ), // phpcs:ignore Generic.Formatting.MultipleStatementAlignment
 			''
 		);
 		echo '<div class="mme-seo-charts">';
@@ -493,7 +542,7 @@ class MME_SEO_Report_View {
 			$points = array();
 			foreach ( $hist as $h ) {
 				$points[] = array(
-					'x'         => MME_SEO_Dashboard::format_month( $h['period'] ),
+					'x'         => MME_SEO_Dashboard::format_month( $h['period'] ) . ( self::is_partial( $h['end'] ) ? '*' : '' ),
 					'y'         => $h[ $key ],
 					'highlight' => $h['period'] === self::$row['period'],
 					'note'      => self::range_label( $h['start'], $h['end'] ) . ( MME_SEO_Periods::STATUS_PUBLISHED !== $h['status'] ? ' (nháp)' : '' ),
@@ -508,7 +557,13 @@ class MME_SEO_Report_View {
 			echo '<div class="mme-seo-chart-canvas" data-mme-chart="' . esc_attr( wp_json_encode( $config ) ) . '"></div></figure>';
 		}
 		echo '</div>';
-		echo '<p class="mme-seo-sub">' . esc_html__( 'Cột đậm là tháng đang xem. Bảng số liệu đầy đủ ở tab "Chi tiết".', 'mme-seo-connector' ) . '</p>';
+		$has_partial = (bool) array_filter(
+			$hist,
+			function ( $h ) {
+				return self::is_partial( $h['end'] );
+			}
+		);
+		echo '<p class="mme-seo-sub">' . esc_html__( 'Cột đậm là tháng đang xem. Bảng số liệu đầy đủ ở tab "Chi tiết".', 'mme-seo-connector' ) . ( $has_partial ? ' ' . esc_html__( '* Tháng chưa đủ ngày, số tạm tính.', 'mme-seo-connector' ) : '' ) . '</p>';
 		self::card_close();
 	}
 
@@ -999,7 +1054,7 @@ class MME_SEO_Report_View {
 			'needs_work' => __( 'Cần tối ưu', 'mme-seo-connector' ),
 			'planned'    => __( 'Chưa có', 'mme-seo-connector' ),
 		);
-		self::card_open( __( 'Trang trụ cột (pillars)', 'mme-seo-connector' ), __( 'Kế hoạch nội dung của MMe · trang trên site kiểm tra lúc xem', 'mme-seo-connector' ) );
+		self::card_open( __( 'Trang trụ cột (pillars)', 'mme-seo-connector' ), __( 'MMe SEO · kế hoạch nội dung · trang trên site kiểm tra lúc xem', 'mme-seo-connector' ) );
 		?>
 		<div class="mme-seo-scroll">
 		<table class="widefat striped mme-seo-table">
@@ -1087,7 +1142,7 @@ class MME_SEO_Report_View {
 		self::card_open(
 			__( 'Roadmap bài vệ tinh', 'mme-seo-connector' ),
 			/* translators: 1: published, 2: total. */
-			sprintf( __( 'Kế hoạch nội dung của MMe · trạng thái kiểm tra trên site lúc xem · %1$d/%2$d đã xuất bản', 'mme-seo-connector' ), $done, count( $items ) )
+			sprintf( __( 'MMe SEO · kế hoạch nội dung · trạng thái kiểm tra trên site lúc xem · %1$d/%2$d đã xuất bản', 'mme-seo-connector' ), $done, count( $items ) )
 		);
 		$can_write = current_user_can( 'edit_posts' );
 		?>
@@ -1349,7 +1404,7 @@ class MME_SEO_Report_View {
 		if ( ! $hist ) {
 			return;
 		}
-		self::card_open( __( 'Lịch sử theo tháng', 'mme-seo-connector' ), __( 'Google Search Console · tổng từng kỳ đã xuất bản', 'mme-seo-connector' ) );
+		self::card_open( __( 'Lịch sử theo tháng', 'mme-seo-connector' ), self::system_label( 'Google Search Console' ) . ' · ' . __( 'tổng từng kỳ đã xuất bản', 'mme-seo-connector' ) );
 		?>
 		<div class="mme-seo-scroll">
 		<table class="widefat striped mme-seo-table">
@@ -1367,7 +1422,7 @@ class MME_SEO_Report_View {
 				<?php $prop = isset( self::$row['report']['gsc_property'] ) ? self::$row['report']['gsc_property'] : ''; ?>
 				<tr>
 					<td><a href="<?php echo esc_url( MME_SEO_Dashboard::url( $h['period'] ) ); ?>"><?php echo esc_html( MME_SEO_Dashboard::format_month( $h['period'] ) ); ?></a><?php echo MME_SEO_Periods::STATUS_PUBLISHED !== $h['status'] ? ' <span class="mme-seo-sub">(nháp)</span>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td>
-					<td><?php echo esc_html( self::range_label( $h['start'], $h['end'] ) ); ?></td>
+					<td><?php echo esc_html( self::range_label( $h['start'], $h['end'] ) . ( self::is_partial( $h['end'] ) ? ' ' . __( '(tạm tính)', 'mme-seo-connector' ) : '' ) ); ?></td>
 					<td class="num"><?php echo esc_html( self::num( $h['clicks'] ) ); ?></td>
 					<td class="num"><?php echo esc_html( self::num( $h['impressions'] ) ); ?></td>
 					<td class="num"><?php echo esc_html( self::pct( $h['ctr'] ) ); ?></td>
@@ -1397,7 +1452,7 @@ class MME_SEO_Report_View {
 		self::card_open(
 			__( 'Kiểm tra nội dung (content audit)', 'mme-seo-connector' ),
 			/* translators: 1: count, 2: date. */
-			sprintf( __( 'Dữ liệu trên site · tính lúc xem %2$s · %1$d bài/trang', 'mme-seo-connector' ), count( $rows ), wp_date( 'd/m/Y H:i' ) )
+			sprintf( __( 'MMe SEO · kiểm tra trực tiếp trên site lúc xem %2$s · %1$d bài/trang', 'mme-seo-connector' ), count( $rows ), wp_date( 'd/m/Y H:i' ) )
 		);
 		if ( ! $rows ) {
 			echo '<p class="mme-seo-sub">' . esc_html__( 'Không có nội dung.', 'mme-seo-connector' ) . '</p>';

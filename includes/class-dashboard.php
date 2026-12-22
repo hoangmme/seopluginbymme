@@ -62,7 +62,7 @@ class MME_SEO_Dashboard {
 			};
 			$work = isset( $r['work_log'] ) ? count( $r['work_log'] ) : 0;
 			$open = MME_SEO_Client_Todo::open_count( $row );
-			echo '<p class="mme-seo-widget-source">' . esc_html( 'Google Search Console · ' . MME_SEO_Report_View::range_label( $s, $e ) ) . '</p>';
+			echo '<p class="mme-seo-widget-source">' . esc_html( MME_SEO_Report_View::system_label( 'Google Search Console' ) . ' · ' . MME_SEO_Report_View::range_label( $s, $e ) ) . '</p>';
 			echo '<ul class="mme-seo-widget-stats">';
 			echo '<li><strong>' . esc_html( MME_SEO_Report_View::num( $t['clicks'] ) ) . '</strong> ' . esc_html__( 'click', 'mme-seo-connector' ) . esc_html( $delta( 'clicks' ) ) . '</li>';
 			echo '<li><strong>' . esc_html( MME_SEO_Report_View::num( $t['impressions'] ) ) . '</strong> ' . esc_html__( 'lượt hiển thị', 'mme-seo-connector' ) . esc_html( $delta( 'impressions' ) ) . '</li>';
