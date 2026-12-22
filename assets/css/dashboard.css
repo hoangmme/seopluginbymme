@@ -188,7 +188,7 @@
 }
 .mme-seo-tier:first-of-type { margin-top: 8px; }
 .mme-seo-tier--gsc { border-bottom-color: var(--mme-series); }
-.mme-seo-tier--mme { border-bottom-color: #6250d6; }
+.mme-seo-tier--mme, .mme-seo-tier--mme-more { border-bottom-color: #6250d6; }
 .mme-seo-tier--work { border-bottom-color: #50575e; }
 .mme-seo-tier-title { margin: 0; font-size: 18px; }
 .mme-seo-source { margin: 2px 0 0; color: var(--mme-muted); font-size: 12px; }

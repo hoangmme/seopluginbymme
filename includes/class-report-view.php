@@ -30,6 +30,14 @@ class MME_SEO_Report_View {
 	public static function render_report_tab( array $row ) {
 		self::$row = $row;
 		$r         = $row['report'];
+		$mme       = isset( $r['mme'] ) && is_array( $r['mme'] ) ? $r['mme'] : array();
+
+		// What MMe SEO measures itself comes first; periods without a rank check keep the block further down.
+		$ranked = self::has_measured_ranks( $mme );
+		if ( $ranked ) {
+			self::tier_header( 'mme', __( 'MMe SEO theo dõi thứ hạng', 'mme-seo-connector' ), __( 'MMe SEO tự đo vị trí của web trên Google cho các từ khoá đã chọn, ở từng nước khách mua. Google Search Console không có số liệu này.', 'mme-seo-connector' ), '' );
+			self::block_mme_keywords( $r, $mme );
+		}
 
 		self::tier_header( 'gsc', __( 'Số liệu Google xác nhận', 'mme-seo-connector' ), self::gsc_label(), self::gsc_button( '', array(), __( 'Đối chiếu trên Google Search Console', 'mme-seo-connector' ), true ) );
 		self::gsc_hint();
@@ -47,9 +55,10 @@ class MME_SEO_Report_View {
 		self::block_devices( $r );
 		echo '</div>';
 
-		$mme = isset( $r['mme'] ) && is_array( $r['mme'] ) ? $r['mme'] : array();
-		self::tier_header( 'mme', __( 'Chỉ số MMe SEO bổ sung (Google không có)', 'mme-seo-connector' ), __( 'Nguồn ghi rõ ở từng mục. Ô "Chưa đo" là chỉ số chưa được đo trong kỳ này.', 'mme-seo-connector' ), '' );
-		self::block_mme_keywords( $r, $mme );
+		self::tier_header( 'mme-more', __( 'MMe SEO phân tích thêm (Google không có)', 'mme-seo-connector' ), __( 'Nguồn ghi rõ ở từng mục. Ô "Chưa đo" là chỉ số chưa được đo trong kỳ này.', 'mme-seo-connector' ), '' );
+		if ( ! $ranked ) {
+			self::block_mme_keywords( $r, $mme );
+		}
 		echo '<div class="mme-seo-grid">';
 		self::block_backlinks( $mme );
 		self::block_technical( $mme );
@@ -141,6 +150,22 @@ class MME_SEO_Report_View {
 			return sprintf( __( 'Ngoài top %d', 'mme-seo-connector' ), $depth );
 		}
 		return self::na( $rank, is_float( $rank ) ? 1 : 0 );
+	}
+
+	/**
+	 * Whether this period has at least one keyword that was really checked.
+	 *
+	 * @param array $mme MME block.
+	 * @return bool
+	 */
+	private static function has_measured_ranks( array $mme ) {
+		$rows = isset( $mme['keywords']['rows'] ) ? $mme['keywords']['rows'] : array();
+		foreach ( $rows as $k ) {
+			if ( isset( $k['rank'] ) || ! empty( $k['checked_depth'] ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
